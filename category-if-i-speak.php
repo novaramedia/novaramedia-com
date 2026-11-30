@@ -18,17 +18,17 @@ $formatted_description = get_term_meta( $category->term_id, '_nm_category_format
           <h1 class="if-i-speak-archive__wordmark mt-4 mb-5 mb-s-4" aria-label="If I Speak">
             <?php echo nm_get_file( '/dist/img/products/if-i-speak/if-i-speak-wordmark.svg' ); ?>
           </h1>
-          <div class="if-i-speak-archive__copy font-size-12 font-size-s-11 font-weight-bold mb-5 mb-s-4" data-testid="if-i-speak-blurb">
+          <div class="if-i-speak-archive__copy font-size-12 font-size-s-11 mb-5 mb-s-4" data-testid="if-i-speak-blurb">
             <?php echo ! empty( $formatted_description ) ? wp_kses_post( wpautop( $formatted_description ) ) : category_description(); ?>
           </div>
           <?php get_template_part( 'partials/specials/if-i-speak-follow-links' ); ?>
         </div>
         <div class="if-i-speak-archive__presenters grid-item is-xxl-12 is-s-24">
           <?php
-          // 1080w for phones and tablets (photo is ~90% of the box below 759px, up to 3x);
+          // 1080w for phones and tablets (photo is capped at 250px below 759px, up to 3x+);
           // 1717w for the half-width desktop column. The browser picks by width; avif/webp
           // keep the cut-out's alpha.
-          $presenters_sizes = '(max-width: 759px) calc(90vw - 3rem), (max-width: 1400px) 50vw, 700px';
+          $presenters_sizes = '(max-width: 759px) 250px, (max-width: 1400px) 50vw, 700px';
           ?>
           <picture>
             <source srcset="<?php echo esc_url( $base_image_path . 'if-i-speak-presenters-1080.avif' ); ?> 1080w, <?php echo esc_url( $base_image_path . 'if-i-speak-presenters.avif' ); ?> 1717w" sizes="<?php echo esc_attr( $presenters_sizes ); ?>" type="image/avif" />

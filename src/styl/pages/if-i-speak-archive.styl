@@ -25,13 +25,14 @@
     height: auto
 
 @media screen and (max-width: $breakpoint-s)
-  // Wordmark and photo step down to 90% so neither fills the box edge to edge.
+  // Wordmark and photo are capped by width and centred, with the same caps as the
+  // front-page block (front-page-product-blocks.styl) so the two match.
   .if-i-speak-archive__wordmark svg
-    width: 90%
+    max-width: 220px
     margin: 0 auto
 
   .if-i-speak-archive__presenters img
-    width: 90%
+    max-width: 250px
     margin: 0 auto
 
 // Episode grid: the shared pure-text card leaves colour to the page. Brand red for the

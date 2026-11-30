@@ -193,14 +193,44 @@
     height: 7rem
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--color-white-soft))
 
-@media screen and (max-width: $breakpoint-s)
-  // On wide phones the full-width wordmark and photo dominate the box. Cap each at 80% of
-  // its height at the widest mobile content width (404px): wordmark 171px, photo 277px.
-  // Capped by width rather than height so the aspect ratio holds; widths are those
-  // heights times each asset's ratio (591.967/313.404 and 1717/1468). Narrower phones
-  // stay full width.
+// Below the widest desktop the three follow buttons can't share the text column's row.
+// The first (Apple Podcasts, the long label) takes a row of its own so the two short ones
+// pair beneath it at every width, rather than splitting 2+1 at some widths and 1+2 at
+// others. The list item takes the full row; the button inside keeps its own width.
+@media screen and (min-width: ($breakpoint-s + 1)) and (max-width: $breakpoint-xl)
+  .front-page-if-i-speak .podcast-follow-links__list > li:first-child
+    flex-basis: 100%
+
+// Between the stacked and desktop layouts the three columns narrow to a third each and
+// the cut-out shrinks to its column, so the text column sets a tall box with a small photo
+// at its foot. A smaller wordmark and smaller buttons keep the text column short, and the
+// cut-out spills a little past its column's sides (the asset's edges are transparent) so
+// it fills more of the box's height. pointer-events lets clicks through the overhang to
+// the columns either side.
+@media screen and (min-width: ($breakpoint-s + 1)) and (max-width: $breakpoint-l)
   .front-page-if-i-speak__wordmark svg
-    max-width: 323px
+    max-width: 60%
+
+  .front-page-if-i-speak .podcast-follow-links .ui-button
+    font-size: 1rem
+    line-height: 1rem
+    padding: 0.4375rem 0.8125rem 0.5625rem 0.8125rem
+
+  .front-page-if-i-speak__presenters picture
+    display: block
+    pointer-events: none
+
+  .front-page-if-i-speak__presenters img
+    width: 125%
+    max-width: none
+    margin-left: -12.5%
+
+@media screen and (max-width: $breakpoint-s)
+  // On phones the full-width wordmark and photo dominate the box, so both are capped by
+  // width (keeping their aspect ratios) and centred. Set by eye; the archive hero
+  // (if-i-speak-archive.styl) uses the same caps so the two match.
+  .front-page-if-i-speak__wordmark svg
+    max-width: 220px
     margin: 0 auto
 
   // Stacked, the photo is cut off by a rule rather than the box edge. The rule is on the
@@ -211,7 +241,7 @@
     border-bottom: 1px solid var(--color-gray-light)
 
   .front-page-if-i-speak__presenters img
-    max-width: 324px
+    max-width: 250px
     margin: 0 auto
 
   // Stacked, the list is three episodes at natural height: no scroller, no fades.

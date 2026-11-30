@@ -22,9 +22,11 @@ $args = wp_parse_args(
   )
 );
 
+// Apple Podcasts first: where the row can't hold all three (the front-page block's narrow
+// text column), the long label takes the first row and the two short ones pair below it.
 $follow_links = array(
-  'Spotify'        => 'https://open.spotify.com/show/45yPBsgN4aNKDYX05uiCnF',
   'Apple Podcasts' => 'https://podcasts.apple.com/podcast/id1731863488',
+  'Spotify'        => 'https://open.spotify.com/show/45yPBsgN4aNKDYX05uiCnF',
   'RSS'            => 'https://feeds.novaramedia.com/podcasts/if-i-speak',
 );
 ?>

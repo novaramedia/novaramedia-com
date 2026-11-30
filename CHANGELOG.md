@@ -10,10 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - If I Speak front-page product block
+- Products → If I Speak options page, with a short blurb for the front-page block
 
 ### Changed
 
-- If I Speak subscribe button replaced with direct Spotify, Apple Podcasts and RSS buttons
+- If I Speak subscribe button replaced with direct Apple Podcasts, Spotify and RSS buttons
+- If I Speak archive blurb set in regular weight
 
 ### Fixed
 

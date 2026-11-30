@@ -4,12 +4,15 @@
  *
  * One white box, three columns at desktop: wordmark, blurb and follow links; the
  * presenters cut-out sitting on the box's bottom edge; and a scrolling list of recent
- * episodes that fades out at the bottom. Below $breakpoint-s the columns stack and the
+ * episodes that fades out at the bottom. From $breakpoint-l down the columns go to a
+ * third each, with a smaller wordmark, blurb and follow buttons and the cut-out spilling
+ * past its column so the box stays short. Below $breakpoint-s the columns stack and the
  * list shows three episodes with no scroller. Follows docs/architecture/boxed-sections.md.
  *
- * The blurb comes from the category's term meta, as on the archive (category-if-i-speak.php),
- * so the two stay in step without a deploy. The follow links are a partial shared with
- * the archive.
+ * The blurb is the short front-page copy from Products → If I Speak, so the archive
+ * (category-if-i-speak.php) can keep the category's longer description. Blank falls back
+ * to the category description, in the archive's order. The follow links are a partial
+ * shared with the archive.
  *
  * Bails out entirely if the category or its posts are missing, the same way the other
  * show blocks do.
@@ -23,7 +26,7 @@ if ( ! $iis_category ) {
 
 $iis_posts = get_posts(
   array(
-    'posts_per_page' => 6,
+    'posts_per_page' => 11,
     'category'       => $iis_category->term_id,
   )
 );
@@ -35,13 +38,21 @@ if ( empty( $iis_posts ) ) {
 $category_link   = get_category_link( $iis_category->term_id );
 $base_image_path = get_stylesheet_directory_uri() . '/dist/img/products/if-i-speak/';
 
-// Formatted description first (bold/italic allowed), core description as the fallback —
-// the same order the archive hero uses.
+// Short front-page copy first (bold/italic allowed); otherwise the category description,
+// formatted then core, the same order the archive hero uses.
+$front_page_blurb      = trim( (string) NM_get_option( 'front_page_blurb', 'nm_products_if_i_speak_options', '' ) );
 $formatted_description = get_term_meta( $iis_category->term_id, '_nm_category_formatted_description', true );
-$blurb                 = ! empty( $formatted_description ) ? wpautop( $formatted_description ) : category_description( $iis_category->term_id );
+
+if ( ! empty( $front_page_blurb ) ) {
+  $blurb = wpautop( $front_page_blurb );
+} elseif ( ! empty( $formatted_description ) ) {
+  $blurb = wpautop( $formatted_description );
+} else {
+  $blurb = category_description( $iis_category->term_id );
+}
 
 // Same srcset as the archive hero; the column is narrower here, so sizes is too.
-$presenters_sizes = '(max-width: 759px) calc(100vw - 3rem), (max-width: 1104px) 33vw, 600px';
+$presenters_sizes = '(max-width: 759px) 250px, (max-width: 1104px) 33vw, 600px';
 ?>
 <section class="container mt-4 mb-4" data-testid="front-page-if-i-speak">
   <div class="grid-item is-xxl-24">
@@ -58,7 +69,7 @@ $presenters_sizes = '(max-width: 759px) calc(100vw - 3rem), (max-width: 1104px) 
           </a>
         </h3>
         <?php if ( ! empty( $blurb ) ) { ?>
-        <div class="front-page-if-i-speak__copy font-size-12 font-size-l-11 text-wrap-pretty mb-5 mb-s-4">
+        <div class="front-page-if-i-speak__copy font-size-12 font-size-l-10 font-size-s-11 text-wrap-pretty mb-5 mb-s-4">
           <?php echo wp_kses_post( $blurb ); ?>
         </div>
         <?php } ?>
@@ -98,7 +109,7 @@ $presenters_sizes = '(max-width: 759px) calc(100vw - 3rem), (max-width: 1104px) 
                 <?php render_post_ui_tags( $iis_post->ID, false, true ); ?>
               </div>
               <a href="<?php echo esc_url( get_the_permalink( $iis_post->ID ) ); ?>" class="ui-hover">
-                <h5 class="front-page-if-i-speak__title font-size-11 font-weight-bold text-wrap-pretty"><?php echo esc_html( get_the_title( $iis_post->ID ) ); ?></h5>
+                <h5 class="front-page-if-i-speak__title font-size-11 font-size-l-10 font-weight-bold text-wrap-pretty"><?php echo esc_html( get_the_title( $iis_post->ID ) ); ?></h5>
               </a>
             </div>
             <?php } ?>

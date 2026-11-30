@@ -8,3 +8,12 @@
   list-style: none
   margin: 0
   padding: 0
+
+// On phones the full-size buttons dominate the box and wrap onto a second row at
+// iPhone SE width. Same sizes as the library's ui-button--small, applied by width so the
+// shared partial needs no second set of buttons.
+@media screen and (max-width: $breakpoint-s)
+  .podcast-follow-links .ui-button
+    font-size: 1rem
+    line-height: 1rem
+    padding: 0.4375rem 0.8125rem 0.5625rem 0.8125rem
