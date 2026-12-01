@@ -2,7 +2,8 @@
 	'dependencies' => array(
 		'wp-data',
 		'wp-editor',
+		'wp-hooks',
 		'wp-notices'
 	),
-	'version' => 'ea4d292e441c66cc1c3b'
+	'version' => '986e926f25fe9bfb6043'
 );

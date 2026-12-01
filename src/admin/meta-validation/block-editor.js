@@ -9,12 +9,16 @@
  * sidebar is open. "Switch to draft" changes the edited status, so it unlocks
  * and the save proceeds.
  *
- * The gate subscriber locks synchronously on the status change — before the
- * paired savePost() runs in the same tick — so even a first publish with the
- * "Enable pre-publish checks" preference off is caught (see spec §5).
+ * The lock only disables the editor's save buttons; savePost() itself does
+ * not consult it. With the "Enable pre-publish checks" preference off, the
+ * first Publish click sets the status and calls savePost() in one tick, from
+ * a button that was still enabled. The editor.preSavePost filter below is
+ * what stops that save: it rejects any publish-type save while fields are
+ * invalid, whatever triggered it.
  */
 
 import { select, dispatch, subscribe } from '@wordpress/data';
+import { addFilter } from '@wordpress/hooks';
 // Registers the core/editor store and declares the wp-editor script
 // dependency, so WordPress loads wp-editor (and registers core/editor)
 // before this bundle runs. Without it the init() store guard can bail
@@ -72,45 +76,92 @@ const gatherEditorState = () => {
 const gateActive = ( state ) =>
   GATED_STATUSES.includes( state.editedStatus ) || state.sidebarOpen;
 
+// Every failing field with its reasons, for the current categories.
+const findFailures = ( state ) => {
+  syncTinyMce();
+
+  return scanFields()
+    .map( ( el ) => {
+      const field = readField( el );
+      const result = validateField(
+        field,
+        state.categories,
+        getCategoryMap(),
+        readSiblingTexts( field.rules.requiredWith )
+      );
+
+      return { field, result };
+    } );
+};
+
+const failureMessages = ( checked ) =>
+  checked.flatMap( ( { field, result } ) =>
+    result.failures.map( ( reason ) => `${ getLabel( field.row ) }: ${ reason }` )
+  );
+
+const failureSummary = ( messages ) =>
+  `Required post information is missing — ${ messages.join( '; ' ) }`;
+
 const revalidate = () => {
   const state = gatherEditorState();
   const active = gateActive( state );
-  const failures = [];
+  const checked = findFailures( state );
 
-  syncTinyMce();
-
-  scanFields().forEach( ( el ) => {
-    const field = readField( el );
-    const result = validateField(
-      field,
-      state.categories,
-      getCategoryMap(),
-      readSiblingTexts( field.rules.requiredWith )
-    );
-
+  checked.forEach( ( { field, result } ) => {
     if ( result.valid || ! active ) {
       removeFailureHighlight( field.row );
-
-      return;
+    } else {
+      addFailureHighlight( field.row );
     }
-
-    addFailureHighlight( field.row );
-
-    result.failures.forEach( ( reason ) => {
-      failures.push( `${ getLabel( field.row ) }: ${ reason }` );
-    } );
   } );
 
-  if ( failures.length && active ) {
+  const messages = active ? failureMessages( checked ) : [];
+
+  if ( messages.length ) {
     dispatch( 'core/editor' ).lockPostSaving( LOCK_ID );
-    dispatch( 'core/notices' ).createErrorNotice(
-      `Required post information is missing — ${ failures.join( '; ' ) }`,
-      { id: NOTICE_ID, isDismissible: false }
-    );
+    dispatch( 'core/notices' ).createErrorNotice( failureSummary( messages ), {
+      id: NOTICE_ID,
+      isDismissible: false,
+    } );
   } else {
     dispatch( 'core/editor' ).unlockPostSaving( LOCK_ID );
     dispatch( 'core/notices' ).removeNotice( NOTICE_ID );
   }
+};
+
+/**
+ * Reject a publish-type save while required fields are invalid. Throwing
+ * from editor.preSavePost aborts the save and the editor shows the message
+ * in its own save-failure notice.
+ *
+ * A first publish that is rejected has its status edit undone, so the post
+ * stays a draft that can still be saved as one, the same as when the
+ * pre-publish panel blocks it. Undoing the edit deactivates the gate and
+ * clears the highlights, so the failing rows are highlighted again here.
+ */
+const rejectInvalidSave = ( edits, options ) => {
+  if ( options && ( options.isAutosave || options.isPreview ) ) {
+    return edits;
+  }
+
+  const state = gatherEditorState();
+
+  if ( ! GATED_STATUSES.includes( state.editedStatus ) ) {
+    return edits;
+  }
+
+  const failing = findFailures( state ).filter( ( { result } ) => ! result.valid );
+
+  if ( ! failing.length ) {
+    return edits;
+  }
+
+  if ( ! GATED_STATUSES.includes( state.savedStatus ) ) {
+    dispatch( 'core/editor' ).editPost( { status: state.savedStatus } );
+    failing.forEach( ( { field } ) => addFailureHighlight( field.row ) );
+  }
+
+  throw new Error( failureSummary( failureMessages( failing ) ) );
 };
 
 const debouncedRevalidate = debounce( revalidate, 200 );
@@ -121,6 +172,8 @@ const init = () => {
   if ( ! select( 'core/editor' ) ) {
     return;
   }
+
+  addFilter( 'editor.preSavePost', 'nm/meta-validation', rejectInvalidSave );
 
   // Store churn is constant; only revalidate when the inputs the gate and
   // rules depend on actually change.
@@ -138,14 +191,12 @@ const init = () => {
     if ( key !== lastKey ) {
       lastKey = key;
 
-      // Revalidate synchronously on gate-input changes. Publish / Update /
-      // "Switch to draft" each dispatch editPost({status}) then savePost() in
-      // one tick, and @wordpress/data notifies this subscriber synchronously
-      // between the two — so locking (or unlocking) here, before savePost()
-      // runs, is what makes the gate actually catch that save. Debouncing this
-      // path would reopen a window where the save slips through unlocked. The
-      // subscriber only fires when gate inputs change (not per keystroke), so
-      // the synchronous cost is negligible.
+      // Revalidate synchronously on gate-input changes. "Switch to draft"
+      // dispatches editPost({status}) then savePost() in one tick, and
+      // @wordpress/data notifies this subscriber synchronously between the
+      // two, so the unlock lands before that save. The subscriber only fires
+      // when gate inputs change (not per keystroke), so the synchronous cost
+      // is negligible.
       revalidate();
     }
   } );

@@ -131,16 +131,22 @@ attributes and `editor_class` marker drive both paths.
   the failing metabox rows.
 - **On valid:** `unlockPostSaving`, remove the notice, clear highlights.
 
-### 5. First-publish race (resolved)
+### 5. First publish with pre-publish checks off (resolved)
 
-An earlier revision debounced the lock, so a first publish with pre-publish
-checks disabled — which skips the sidebar step — could beat the 200ms timer
-and save before the lock applied. The gate subscriber now revalidates
-*synchronously* on the status change: `editPost({status})` and `savePost()`
-run in one tick and `@wordpress/data` notifies the subscriber synchronously
-between them, so the lock is in place before `savePost()` runs. Server-side
-hardening (revert-to-draft + admin notice) remains a possible future layer
-but is not required to close this path.
+`lockPostSaving()` only disables the editor's save buttons; `savePost()`
+does not consult the lock. With the "Enable pre-publish checks" preference
+off there is no sidebar step: the first Publish click runs
+`editPost({status})` and `savePost()` in one tick from a button that was
+still enabled, so a lock applied between the two does not stop the save.
+Verified in the browser on WordPress 6.9: the post published with empty
+required fields.
+
+The adapter therefore also registers an `editor.preSavePost` filter
+(WordPress 6.7+). It rejects any publish-type save while fields are
+invalid by throwing, which aborts the save and puts the message in the
+editor's own save-failure notice. On a rejected first publish it undoes the
+status edit, so the post stays a draft that can still be saved as one, and
+re-highlights the failing rows. Autosaves and previews pass through.
 
 ## Edge cases
 
@@ -154,7 +160,8 @@ but is not required to close this path.
 | Block editor: update published post, empty required field | Locked until fixed |
 | Block editor: Submit for Review (pending), empty required field | Locked until fixed — parity with classic |
 | Block editor: switch published post to draft while locked | Unlocks, save proceeds (gate reads editedStatus) |
-| Block editor: pre-publish checks disabled in prefs | Caught — subscriber locks synchronously before the paired save |
+| Block editor: pre-publish checks disabled in prefs | Save rejected by the `editor.preSavePost` filter; post stays a draft, save-failure notice lists the fields |
+| Block editor: publish-type `savePost()` called directly while invalid | Rejected by the same filter |
 | Block editor: autosave of a published post while locked | Blocked with the manual save (lockPostSaving gates autosave too) — divergence from classic, accepted |
 | Options pages (Links Bar, fundraising) | Classic adapter only, unchanged |
 
