@@ -162,6 +162,8 @@ re-highlights the failing rows. Autosaves and previews pass through.
 | Block editor: switch published post to draft while locked | Unlocks, save proceeds (gate reads editedStatus) |
 | Block editor: pre-publish checks disabled in prefs | Save rejected by the `editor.preSavePost` filter; post stays a draft, save-failure notice lists the fields |
 | Block editor: publish-type `savePost()` called directly while invalid | Rejected by the same filter |
+| Block editor: first publish rejected, then one field fixed | Remaining failing rows stay highlighted until fixed or the post is saved as a draft |
+| Block editor: a synced pattern or template opened in place ("Edit original") | Gate stands down; the other entity saves regardless of the post's fields, and the gate resumes on return |
 | Block editor: autosave of a published post while locked | Blocked with the manual save (lockPostSaving gates autosave too) — divergence from classic, accepted |
 | Options pages (Links Bar, fundraising) | Classic adapter only, unchanged |
 

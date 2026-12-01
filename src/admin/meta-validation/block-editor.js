@@ -45,6 +45,7 @@ const NOTICE_ID = 'nm-meta-validation';
 // for Review" is validated, matching the classic adapter (#568), where the
 // Submit-for-Review button submits through the same validated path.
 const GATED_STATUSES = [ 'publish', 'future', 'private', 'pending' ];
+const VALIDATED_SELECTOR = '[data-validation], textarea.nm-validation-required';
 
 const getCategoryMap = () =>
   ( window.nmMetaValidation && window.nmMetaValidation.categoryMap ) || {};
@@ -58,10 +59,33 @@ const debounce = ( fn, ms ) => {
   };
 };
 
+// The post this screen was opened for. core/editor can swap to another
+// entity in place (a synced pattern or template via "Edit original"); the
+// metabox fields belong to this post only, so the gate stands down while
+// anything else is being edited. Captured from the first entity the store
+// holds, which is always the post itself.
+let ownPostId = null;
+
+// True after a first publish was rejected, until the fields are valid or a
+// draft save goes through. Keeps the failing rows highlighted while the
+// gate itself is inactive (the post is still a draft).
+let rejectedPublish = false;
+
+// Last lock/notice state dispatched, so repeat revalidations with the same
+// outcome do not re-create the notice (each creation is re-announced to
+// assistive tech).
+let shownSummary = null;
+
 const gatherEditorState = () => {
   const editor = select( 'core/editor' );
+  const postId = editor.getCurrentPostId();
+
+  if ( ownPostId === null && postId ) {
+    ownPostId = postId;
+  }
 
   return {
+    isOwnPost: ownPostId !== null && postId === ownPostId,
     savedStatus: editor.getCurrentPostAttribute( 'status' ),
     editedStatus: editor.getEditedPostAttribute( 'status' ),
     sidebarOpen: editor.isPublishSidebarOpened(),
@@ -102,24 +126,17 @@ const failureMessages = ( checked ) =>
 const failureSummary = ( messages ) =>
   `Required post information is missing — ${ messages.join( '; ' ) }`;
 
-const revalidate = () => {
-  const state = gatherEditorState();
-  const active = gateActive( state );
-  const checked = findFailures( state );
+// Lock with a notice listing the failures, or unlock when summary is null.
+const showFailures = ( summary ) => {
+  if ( summary === shownSummary ) {
+    return;
+  }
 
-  checked.forEach( ( { field, result } ) => {
-    if ( result.valid || ! active ) {
-      removeFailureHighlight( field.row );
-    } else {
-      addFailureHighlight( field.row );
-    }
-  } );
+  shownSummary = summary;
 
-  const messages = active ? failureMessages( checked ) : [];
-
-  if ( messages.length ) {
+  if ( summary ) {
     dispatch( 'core/editor' ).lockPostSaving( LOCK_ID );
-    dispatch( 'core/notices' ).createErrorNotice( failureSummary( messages ), {
+    dispatch( 'core/notices' ).createErrorNotice( summary, {
       id: NOTICE_ID,
       isDismissible: false,
     } );
@@ -129,6 +146,37 @@ const revalidate = () => {
   }
 };
 
+const revalidate = () => {
+  const state = gatherEditorState();
+
+  if ( ! state.isOwnPost ) {
+    showFailures( null );
+
+    return;
+  }
+
+  const active = gateActive( state );
+  const checked = findFailures( state );
+
+  if ( checked.every( ( { result } ) => result.valid ) ) {
+    rejectedPublish = false;
+  }
+
+  checked.forEach( ( { field, result } ) => {
+    if ( ! result.valid && ( active || rejectedPublish ) ) {
+      addFailureHighlight( field.row );
+    } else {
+      removeFailureHighlight( field.row );
+    }
+  } );
+
+  const messages = active ? failureMessages( checked ) : [];
+
+  showFailures( messages.length ? failureSummary( messages ) : null );
+};
+
+const debouncedRevalidate = debounce( revalidate, 200 );
+
 /**
  * Reject a publish-type save while required fields are invalid. Throwing
  * from editor.preSavePost aborts the save and the editor shows the message
@@ -136,8 +184,10 @@ const revalidate = () => {
  *
  * A first publish that is rejected has its status edit undone, so the post
  * stays a draft that can still be saved as one, the same as when the
- * pre-publish panel blocks it. Undoing the edit deactivates the gate and
- * clears the highlights, so the failing rows are highlighted again here.
+ * pre-publish panel blocks it. Undoing the edit deactivates the gate, so
+ * rejectedPublish keeps the failing rows highlighted until they are fixed
+ * or the post is saved as a draft. The revert stays off the undo stack, as
+ * the publish button's own status edit does.
  */
 const rejectInvalidSave = ( edits, options ) => {
   if ( options && ( options.isAutosave || options.isPreview ) ) {
@@ -146,7 +196,17 @@ const rejectInvalidSave = ( edits, options ) => {
 
   const state = gatherEditorState();
 
+  if ( ! state.isOwnPost ) {
+    return edits;
+  }
+
   if ( ! GATED_STATUSES.includes( state.editedStatus ) ) {
+    // A plain draft save: drop highlights left by a rejected publish.
+    if ( rejectedPublish ) {
+      rejectedPublish = false;
+      debouncedRevalidate();
+    }
+
     return edits;
   }
 
@@ -157,14 +217,13 @@ const rejectInvalidSave = ( edits, options ) => {
   }
 
   if ( ! GATED_STATUSES.includes( state.savedStatus ) ) {
-    dispatch( 'core/editor' ).editPost( { status: state.savedStatus } );
+    rejectedPublish = true;
+    dispatch( 'core/editor' ).editPost( { status: state.savedStatus }, { undoIgnore: true } );
     failing.forEach( ( { field } ) => addFailureHighlight( field.row ) );
   }
 
   throw new Error( failureSummary( failureMessages( failing ) ) );
 };
-
-const debouncedRevalidate = debounce( revalidate, 200 );
 
 const init = () => {
   // Defence in depth: bail on block-editor screens without the post editor
@@ -182,6 +241,7 @@ const init = () => {
   subscribe( () => {
     const state = gatherEditorState();
     const key = JSON.stringify( [
+      state.isOwnPost,
       state.savedStatus,
       state.editedStatus,
       state.sidebarOpen,
@@ -204,18 +264,19 @@ const init = () => {
   // Live re-validation while typing in metabox fields, or in a field that a
   // required-with rule depends on (e.g. episode number for season). Capture
   // phase so events inside the metabox area are seen regardless of jQuery
-  // handlers.
+  // handlers. Typing in post content also lands here, so anything outside a
+  // CMB2 metabox is dismissed before any field scan.
   document.addEventListener(
     'input',
     ( event ) => {
       const target = event.target;
 
-      if ( ! target || ! target.matches ) {
+      if ( ! target || ! target.closest || ! target.closest( '.cmb2-wrap' ) ) {
         return;
       }
 
       if (
-        target.matches( '[data-validation], textarea.nm-validation-required' ) ||
+        target.matches( VALIDATED_SELECTOR ) ||
         ( target.id && siblingIds().includes( target.id ) )
       ) {
         debouncedRevalidate();
@@ -228,14 +289,20 @@ const init = () => {
   // textarea; bind editor events as editors register. If tinyMCE isn't
   // present yet, the subscribe path still covers the publish flow.
   if ( window.tinyMCE && typeof window.tinyMCE.on === 'function' ) {
-    // Editors initialised before this script ran never fire AddEditor.
-    ( window.tinyMCE.editors || [] ).forEach( ( editor ) => {
-      editor.on( 'input change', debouncedRevalidate );
-    } );
+    // Only editors backing a validated field; Classic blocks and other
+    // metabox editors have nothing to revalidate.
+    const bind = ( editor ) => {
+      const textarea = editor.getElement && editor.getElement();
 
-    window.tinyMCE.on( 'AddEditor', ( { editor } ) => {
-      editor.on( 'input change', debouncedRevalidate );
-    } );
+      if ( textarea && textarea.matches && textarea.matches( VALIDATED_SELECTOR ) ) {
+        editor.on( 'input change', debouncedRevalidate );
+      }
+    };
+
+    // Editors initialised before this script ran never fire AddEditor.
+    ( window.tinyMCE.editors || [] ).forEach( bind );
+
+    window.tinyMCE.on( 'AddEditor', ( { editor } ) => bind( editor ) );
   }
 
   // subscribe() only fires on future store changes — run one initial pass

@@ -5,5 +5,5 @@
 		'wp-hooks',
 		'wp-notices'
 	),
-	'version' => '986e926f25fe9bfb6043'
+	'version' => '30cb48f1c23b3ce1b574'
 );
