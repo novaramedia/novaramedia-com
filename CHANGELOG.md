@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Episode cards in the front-page Do Your Own Research block link to their own episode, as one link around the thumbnail and title
+- Episode titles and thumbnails in the front-page Do Your Own Research block link to their own episode, with one link per card
 
 ## [4.11.0] - 2026-11-23
 

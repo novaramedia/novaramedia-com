@@ -3,9 +3,8 @@
  *
  * Optional block: skipped when it isn't in the front-page layout. Structural
  * checks only — the season, episode and copy change with every release of the
- * show. The block's job is to drive readers to the archive, so every link
- * goes there except the cards in the more-episodes row, which each link to
- * their own episode. Checks for optional parts of the
+ * show. Episode titles and thumbnails link to their own episode; the map
+ * button and "See All" go to the archive. Checks for optional parts of the
  * block (season label, map button, the more-episodes row) skip just their own
  * step when that part is absent.
  */
@@ -52,14 +51,27 @@ test.describe('Do Your Own Research front-page block', () => {
       await expect(label).toHaveText(/^Season \d+/);
     });
 
-    await test.step('links to the archive outside the episode cards', async () => {
-      const hrefs = await block
-        .locator('a[href]')
-        .evaluateAll((links) =>
-          links
-            .filter((link) => !link.closest('[data-testid="dyor-episode-card"]'))
-            .map((link) => link.getAttribute('href'))
-        );
+    await test.step('links the newest episode to its own page', async () => {
+      const featured = block.getByTestId('dyor-featured-episode');
+
+      await expect(featured.getByRole('heading', { level: 3 })).not.toHaveText(
+        ''
+      );
+      await expect(featured).not.toHaveAttribute('href', ARCHIVE_URL_PATTERN);
+    });
+
+    await test.step('links to the archive outside the episodes', async () => {
+      const hrefs = await block.locator('a[href]').evaluateAll((links) =>
+        links
+          .filter(
+            (link) =>
+              !link.closest('[data-testid="dyor-episode-card"]') &&
+              link.dataset.testid !== 'dyor-featured-episode' &&
+              // The newest episode's thumbnail, shown when it has no video.
+              link.getAttribute('aria-hidden') !== 'true'
+          )
+          .map((link) => link.getAttribute('href'))
+      );
 
       expect(hrefs.length).toBeGreaterThan(0);
       for (const href of hrefs) {

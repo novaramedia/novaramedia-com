@@ -6,9 +6,9 @@
  * episode so a new season never shares the block with the tail of the last
  * one: the season intro and a map button on the left, the newest episode on
  * the right, and a row of four more episodes from the same season once it has
- * five. The block's job is to drive readers to the archive, so the newest
- * episode, the map button and "See All" go there; each card in the row links
- * to its own episode, as one link around the thumbnail and title.
+ * five. Episode titles and thumbnails link to their own episode; the map
+ * button and "See All" go to the archive. Each card in the row is one link
+ * around the thumbnail and title.
  *
  * Falls back to `dyor.php` when the newest episode has no season set.
  */
@@ -111,12 +111,12 @@ $top_right_spacing = empty( $recent ) ? 'mb-0' : 'mb-4';
               </div>
               <?php } else { ?>
               <div class="mb-3">
-                <a href="<?php echo esc_url( $category_link ); ?>" class="ui-hover">
+                <a href="<?php echo esc_url( get_the_permalink( $featured->ID ) ); ?>" class="ui-hover" tabindex="-1" aria-hidden="true">
                   <?php render_thumbnail( $featured->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
                 </a>
               </div>
               <?php } ?>
-              <a href="<?php echo esc_url( $category_link ); ?>" class="ui-hover">
+              <a href="<?php echo esc_url( get_the_permalink( $featured->ID ) ); ?>" class="ui-hover" data-testid="dyor-featured-episode">
                 <?php if ( $featured_label !== '' ) { ?>
                 <h4 class="font-size-8 font-weight-bold mb-1" data-testid="episode-label"><?php echo esc_html( $featured_label ); ?></h4>
                 <?php } ?>
