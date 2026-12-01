@@ -7,12 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Skip to main content link on every page, shown on keyboard focus
+
 ### Changed
 
 - Newsletter sign-up forms post to the sign-up service's new rate-limited address (`/api/newsletter-signup`). Someone who hits the limit, or whose request doesn't get through, sees "Couldn't send. If you've tried a few times, wait a few minutes and try again" instead of "General error"
 
 ### Fixed
 
+- Header menu and search toggles open from the keyboard and tell screen readers whether they are open
+- Support form arrow keys stay within the frequency or amount group instead of jumping between them
+- Homepage products carousel arrows can be reached and used from the keyboard
+- Gallery and supporter quote carousel arrows and dots can be reached and used from the keyboard
+- Support banner expand and minimise controls, the audio and video post Resources toggle, and the newsletter signup error dismiss work from the keyboard
 - Episode titles and thumbnails in the front-page Do Your Own Research block link to their own episode
 
 ## [4.11.0] - 2026-11-23
