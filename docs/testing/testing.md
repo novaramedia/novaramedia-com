@@ -12,7 +12,7 @@ A smoke-test layer, not a behaviour suite. Each spec checks that a page type:
 - has no broken images in the main content (where checked)
 - logs no console errors the theme is responsible for
 
-Deliberately out of scope: visual regression, complex interaction flows and the third-party services themselves. PHP logic has its own unit suite; see [PHP unit tests](#php-unit-tests) below.
+Deliberately out of scope: visual regression, complex interaction flows and the third-party services themselves. PHP logic and pure JavaScript logic have their own unit suites; see [PHP unit tests](#php-unit-tests) and [JavaScript unit tests](#javascript-unit-tests) below.
 
 ## Layout
 
@@ -239,3 +239,28 @@ Actions\expectAdded( 'init' );                                             // ho
 Good targets: pure helpers, option/meta formatting, rewrite and query logic, anything with branches. Not targets: template files and markup (Playwright covers those against staging), and code whose only job is to call WordPress.
 
 Mirror `lib/<file>.php` as `tests/unit/lib/<File>Test.php`. The repo's phpcs standard applies to tests; where a test must touch the filesystem, disable `WordPress.WP.AlternativeFunctions` at the top of that file with a one-line reason, as `FunctionsUtilityTest.php` does.
+
+## JavaScript unit tests
+
+Unit tests for pure JavaScript logic, run with Node's built-in test runner (`node:test`). No test framework, no browser, no extra dependency. A test file sits beside the file it covers and is named `<file>.test.js`:
+
+```
+src/js/functions/
+├── package.json                    # {"type": "module"}, see below
+├── getSignupErrorMessage.js
+└── getSignupErrorMessage.test.js
+```
+
+Run locally:
+
+```bash
+npm run test:js
+```
+
+CI runs the same in `.github/workflows/js-unit.yml` on pull requests and pushes to `development` that touch JavaScript under `src/` or the package files.
+
+**Good targets.** Functions that take values and return values: formatting, validation rules, message selection, anything with branches. Code that reads a browser global can still be covered by assigning a small stand-in to `globalThis` in the test, as `localStorage.test.js` and `getSignupAttribution.test.js` do. Use `t.mock.timers` for anything that reads the clock.
+
+**Not targets.** Modules that mostly bind jQuery handlers or move DOM nodes (`src/js/modules/`); Playwright covers those against staging. If such a module holds a real decision (a schedule, a calculation), move the decision into a function under `src/js/functions/` and test that.
+
+**Module type.** Node needs to know these files are ES modules. A directory holding tested code carries a `package.json` containing only `{"type": "module"}`. Webpack then resolves imports in that directory strictly, so every import there needs its file extension: `./isNonEmptyString.js`, `lodash/isString.js`. Named imports from a CommonJS package (`import { isString } from 'lodash'`) work in webpack but fail under Node; import the single method file instead.
