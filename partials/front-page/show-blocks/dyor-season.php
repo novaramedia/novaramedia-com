@@ -6,8 +6,9 @@
  * episode so a new season never shares the block with the tail of the last
  * one: the season intro and a map button on the left, the newest episode on
  * the right, and a row of four more episodes from the same season once it has
- * five. The block's job is to drive readers to the archive, so every link
- * goes there rather than to single posts.
+ * five. Episode titles and thumbnails link to their own episode; the map
+ * button and "See All" go to the archive. Cards follow the shared
+ * card markup: tag outside, thumbnail and title each linked.
  *
  * Falls back to `dyor.php` when the newest episode has no season set.
  */
@@ -110,12 +111,12 @@ $top_right_spacing = empty( $recent ) ? 'mb-0' : 'mb-4';
               </div>
               <?php } else { ?>
               <div class="mb-3">
-                <a href="<?php echo esc_url( $category_link ); ?>" class="ui-hover">
+                <a href="<?php echo esc_url( get_the_permalink( $featured->ID ) ); ?>" class="ui-hover" data-testid="dyor-featured-thumbnail">
                   <?php render_thumbnail( $featured->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
                 </a>
               </div>
               <?php } ?>
-              <a href="<?php echo esc_url( $category_link ); ?>" class="ui-hover">
+              <a href="<?php echo esc_url( get_the_permalink( $featured->ID ) ); ?>" class="ui-hover" data-testid="dyor-featured-episode">
                 <?php if ( $featured_label !== '' ) { ?>
                 <h4 class="font-size-8 font-weight-bold mb-1" data-testid="episode-label"><?php echo esc_html( $featured_label ); ?></h4>
                 <?php } ?>
@@ -143,14 +144,16 @@ $top_right_spacing = empty( $recent ) ? 'mb-0' : 'mb-4';
               </a>
             </div>
             <?php foreach ( $recent as $recent_post ) { ?>
-            <div class="grid-item is-xxl-6 is-s-12 mt-3">
-              <a href="<?php echo esc_url( $category_link ); ?>" class="ui-hover">
-                <div class="layout-thumbnail-frame mb-2">
-                  <div class="layout-thumbnail-frame__inner mt-1 ml-1">
-                    <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border' ); ?>
-                  </div>
-                  <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
+            <div class="grid-item is-xxl-6 is-s-12 mt-3" data-testid="dyor-episode-card">
+              <div class="layout-thumbnail-frame mb-2">
+                <div class="layout-thumbnail-frame__inner mt-1 ml-1">
+                  <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border' ); ?>
                 </div>
+                <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover u-display-block">
+                  <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box u-display-block' ) ); ?>
+                </a>
+              </div>
+              <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover">
                 <h4 class="font-size-11 font-size-l-10 font-size-s-11 font-weight-bold text-wrap-pretty"><?php echo esc_html( get_the_title( $recent_post->ID ) ); ?></h4>
               </a>
             </div>
