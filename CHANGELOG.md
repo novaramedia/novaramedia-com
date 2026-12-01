@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Third-party embeds (SoundCloud, X, Vimeo and others) show a placeholder until the visitor accepts cookies. YouTube embeds are exempt and use the no-cookie domain
+
 ### Changed
 
 - Newsletter sign-up forms post to the sign-up service's new rate-limited address (`/api/newsletter-signup`). Someone who hits the limit, or whose request doesn't get through, sees "Couldn't send. If you've tried a few times, wait a few minutes and try again" instead of "General error"
