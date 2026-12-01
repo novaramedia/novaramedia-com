@@ -2,6 +2,8 @@
 /* global */
 
 import $ from 'jquery';
+import getSignupAttribution from '../functions/getSignupAttribution.js';
+import getSignupErrorMessage from '../functions/getSignupErrorMessage.js';
 
 /**
  * MailchimpSignup class follows convention of module classes.
@@ -32,7 +34,9 @@ export class MailchimpSignup {
       $form.on('submit', (event) => {
         event.preventDefault();
 
-        const data = $form.serialize();
+        const data = [$form.serialize(), $.param(getSignupAttribution())]
+          .filter(Boolean)
+          .join('&');
 
         $form.addClass('email-signup__form--processing');
         $formInputs.prop('disabled', true);
@@ -49,18 +53,7 @@ export class MailchimpSignup {
 
             $form.addClass('email-signup__form--failed');
 
-            if (jqXHR.statusText === 'error') {
-              $feedbackMessageSpan.text('General error');
-            }
-
-            try {
-              const response = JSON.parse(jqXHR.responseText);
-
-              $feedbackMessageSpan.text(response.message);
-            } catch (error) {
-              $feedbackMessageSpan.text('General error');
-              console.error('Error parsing response:', error);
-            }
+            $feedbackMessageSpan.text(getSignupErrorMessage(jqXHR));
 
             $formInputs.prop('disabled', false);
           })

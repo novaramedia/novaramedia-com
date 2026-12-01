@@ -7,7 +7,10 @@ if ( ! $dyor_category ) {
 
 $category_link   = get_category_link( $dyor_category->term_id );
 $base_image_path = get_stylesheet_directory_uri() . '/dist/img/products/dyor/';
-$figma_file_key  = get_term_meta( $dyor_category->term_id, '_nm_dyor_figma_file_key', true );
+// The newest season's map; the archive's #map anchor points at it.
+$dyor_seasons   = nm_get_dyor_seasons();
+$newest_season  = reset( $dyor_seasons );
+$figma_file_key = $newest_season ? $newest_season['figma_file_key'] : '';
 
 $dyor_posts = get_posts(
   array(
@@ -90,13 +93,15 @@ $recent           = array_slice( $dyor_posts, 1 );
             </div>
             <?php foreach ( $recent as $recent_post ) { ?>
             <div class="grid-item is-s-12 is-xxl-6 mt-3">
-              <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover">
-                <div class="layout-thumbnail-frame mb-2">
-                  <div class="layout-thumbnail-frame__inner mt-1 ml-1">
-                    <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border' ); ?>
-                  </div>
-                  <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
+              <div class="layout-thumbnail-frame mb-2">
+                <div class="layout-thumbnail-frame__inner mt-1 ml-1">
+                  <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border' ); ?>
                 </div>
+                <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover u-display-block">
+                  <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box u-display-block' ) ); ?>
+                </a>
+              </div>
+              <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover">
                 <h4 class="font-size-11 font-size-l-10 font-size-s-11 font-weight-bold text-wrap-pretty"><?php echo esc_html( get_the_title( $recent_post->ID ) ); ?></h4>
               </a>
             </div>

@@ -18,6 +18,7 @@ import { Utilities } from './modules/Utilities.js';
 import { Highlighters } from './modules/Highlighters.js';
 import { EmbedConsent } from './modules/EmbedConsent.js';
 import { AudioPlayers } from './modules/AudioPlayers.js';
+import { ClickToLoad } from './modules/ClickToLoad.js';
 
 class Site {
   constructor() {
@@ -34,6 +35,7 @@ class Site {
     this.highlighters = new Highlighters();
     this.embedConsent = new EmbedConsent();
     this.audioPlayers = new AudioPlayers();
+    this.clickToLoad = new ClickToLoad();
 
     $(document).ready(this.onReady.bind(this));
   }
@@ -52,6 +54,7 @@ class Site {
     this.highlighters.onReady();
     this.embedConsent.onReady();
     this.audioPlayers.onReady();
+    this.clickToLoad.onReady();
   }
 }
 
