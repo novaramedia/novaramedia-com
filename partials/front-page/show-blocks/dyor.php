@@ -96,7 +96,7 @@ $recent           = array_slice( $dyor_posts, 1 );
               <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover">
                 <div class="layout-thumbnail-frame mb-2">
                   <div class="layout-thumbnail-frame__inner mt-1 ml-1">
-                    <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border' ); ?>
+                    <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border', false ); ?>
                   </div>
                   <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
                 </div>

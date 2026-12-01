@@ -4,7 +4,8 @@
  * Optional block: skipped when it isn't in the front-page layout. Structural
  * checks only — the season, episode and copy change with every release of the
  * show. The block's job is to drive readers to the archive, so every link
- * must go there rather than to single posts. Checks for optional parts of the
+ * goes there except the cards in the more-episodes row, which each link to
+ * their own episode. Checks for optional parts of the
  * block (season label, map button, the more-episodes row) skip just their own
  * step when that part is absent.
  */
@@ -51,10 +52,14 @@ test.describe('Do Your Own Research front-page block', () => {
       await expect(label).toHaveText(/^Season \d+/);
     });
 
-    await test.step('links only to the archive', async () => {
+    await test.step('links to the archive outside the episode cards', async () => {
       const hrefs = await block
         .locator('a[href]')
-        .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+        .evaluateAll((links) =>
+          links
+            .filter((link) => !link.closest('[data-testid="dyor-episode-card"]'))
+            .map((link) => link.getAttribute('href'))
+        );
 
       expect(hrefs.length).toBeGreaterThan(0);
       for (const href of hrefs) {
@@ -89,9 +94,23 @@ test.describe('Do Your Own Research front-page block', () => {
         'season has under five episodes'
       );
 
-      // Each card in the row is a quarter-width grid item.
-      const cards = block.locator('.grid-item.is-xxl-6');
+      const cards = block.getByTestId('dyor-episode-card');
       await expect(cards).toHaveCount(4);
+
+      // One link per card, around the thumbnail and title, to its own episode.
+      // A nested anchor would be split by the parser into several links.
+      const hrefs = [];
+      for (const card of await cards.all()) {
+        const link = card.getByRole('link');
+        await expect(link).toHaveCount(1);
+        await expect(link.locator('img')).toHaveCount(1);
+        await expect(link.getByRole('heading', { level: 4 })).not.toHaveText('');
+
+        const href = await link.getAttribute('href');
+        expect(href).not.toMatch(ARCHIVE_URL_PATTERN);
+        hrefs.push(href);
+      }
+      expect(new Set(hrefs).size).toBe(4);
     });
 
     await test.step('stays visible across viewports', async () => {

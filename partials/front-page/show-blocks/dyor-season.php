@@ -6,8 +6,9 @@
  * episode so a new season never shares the block with the tail of the last
  * one: the season intro and a map button on the left, the newest episode on
  * the right, and a row of four more episodes from the same season once it has
- * five. The block's job is to drive readers to the archive, so every link
- * goes there rather than to single posts.
+ * five. The block's job is to drive readers to the archive, so the newest
+ * episode, the map button and "See All" go there; each card in the row links
+ * to its own episode, as one link around the thumbnail and title.
  *
  * Falls back to `dyor.php` when the newest episode has no season set.
  */
@@ -143,11 +144,11 @@ $top_right_spacing = empty( $recent ) ? 'mb-0' : 'mb-4';
               </a>
             </div>
             <?php foreach ( $recent as $recent_post ) { ?>
-            <div class="grid-item is-xxl-6 is-s-12 mt-3">
-              <a href="<?php echo esc_url( $category_link ); ?>" class="ui-hover">
+            <div class="grid-item is-xxl-6 is-s-12 mt-3" data-testid="dyor-episode-card">
+              <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover">
                 <div class="layout-thumbnail-frame mb-2">
                   <div class="layout-thumbnail-frame__inner mt-1 ml-1">
-                    <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border' ); ?>
+                    <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border', false ); ?>
                   </div>
                   <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
                 </div>

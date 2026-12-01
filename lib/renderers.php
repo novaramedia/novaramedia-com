@@ -418,8 +418,11 @@ function render_see_also( $query, $number_of_posts = 1 ) {
  * @param Boolean $show_text      If the rendered tag should show the text.
  * @param Boolean $show_av_icons  If the rendered tag should show the audio/video icon.
  * @param string $block_style_varient Additional BEM varient class.
+ * @param Boolean $link           If the tag links to its category. Pass false
+ *                                when the tag sits inside another link, where a
+ *                                nested anchor would split the outer one.
  */
-function render_post_ui_tags( $post_id, $show_text = true, $show_av_icons = false, $block_style_varient = false ) {
+function render_post_ui_tags( $post_id, $show_text = true, $show_av_icons = false, $block_style_varient = false, $link = true ) {
   $sub_category = get_the_sub_category( $post_id, true );
 
   if ( empty( $sub_category ) ) {
@@ -432,7 +435,12 @@ function render_post_ui_tags( $post_id, $show_text = true, $show_av_icons = fals
   if ( $block_style_varient ) {
     $tag_class .= ' ui-tag-block--' . $block_style_varient;
   }
-  echo '<a href="' . esc_url( $category_link ) . '" class="' . esc_attr( $tag_class ) . '">';
+
+  if ( $link ) {
+    echo '<a href="' . esc_url( $category_link ) . '" class="' . esc_attr( $tag_class ) . '">';
+  } else {
+    echo '<span class="' . esc_attr( $tag_class ) . '">';
+  }
 
   if ( $show_text ) {
     echo '<span class="ui-tag">' . esc_html( $sub_category->name ) . '</span>';
@@ -454,7 +462,7 @@ function render_post_ui_tags( $post_id, $show_text = true, $show_av_icons = fals
     }
   }
 
-  echo '</a>';
+  echo $link ? '</a>' : '</span>';
 }
 /**
  * Renders a post thumbnail.
