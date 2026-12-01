@@ -93,13 +93,15 @@ $recent           = array_slice( $dyor_posts, 1 );
             </div>
             <?php foreach ( $recent as $recent_post ) { ?>
             <div class="grid-item is-s-12 is-xxl-6 mt-3">
-              <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover">
-                <div class="layout-thumbnail-frame mb-2">
-                  <div class="layout-thumbnail-frame__inner mt-1 ml-1">
-                    <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border', false ); ?>
-                  </div>
-                  <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
+              <div class="layout-thumbnail-frame mb-2">
+                <div class="layout-thumbnail-frame__inner mt-1 ml-1">
+                  <?php render_post_ui_tags( $recent_post->ID, false, true, 'no-border' ); ?>
                 </div>
+                <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover u-display-block">
+                  <?php render_thumbnail( $recent_post->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box u-display-block' ) ); ?>
+                </a>
+              </div>
+              <a href="<?php echo esc_url( get_the_permalink( $recent_post->ID ) ); ?>" class="ui-hover">
                 <h4 class="font-size-11 font-size-l-10 font-size-s-11 font-weight-bold text-wrap-pretty"><?php echo esc_html( get_the_title( $recent_post->ID ) ); ?></h4>
               </a>
             </div>

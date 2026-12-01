@@ -109,17 +109,21 @@ test.describe('Do Your Own Research front-page block', () => {
       const cards = block.getByTestId('dyor-episode-card');
       await expect(cards).toHaveCount(4);
 
-      // One link per card, around the thumbnail and title, to its own episode.
-      // A nested anchor would be split by the parser into several links.
+      // Same shape as the other front-page video cards: the thumbnail and
+      // the title each link to the episode, and the tag sits outside both.
       const hrefs = [];
       for (const card of await cards.all()) {
-        const link = card.getByRole('link');
-        await expect(link).toHaveCount(1);
-        await expect(link.locator('img')).toHaveCount(1);
-        await expect(link.getByRole('heading', { level: 4 })).not.toHaveText('');
+        const thumbnailLink = card.locator('a:has(img)');
+        const titleLink = card.locator('a:has(h4)');
+        await expect(thumbnailLink).toHaveCount(1);
+        await expect(titleLink).toHaveCount(1);
+        await expect(
+          titleLink.getByRole('heading', { level: 4 })
+        ).not.toHaveText('');
 
-        const href = await link.getAttribute('href');
+        const href = await titleLink.getAttribute('href');
         expect(href).not.toMatch(ARCHIVE_URL_PATTERN);
+        expect(await thumbnailLink.getAttribute('href')).toBe(href);
         hrefs.push(href);
       }
       expect(new Set(hrefs).size).toBe(4);
