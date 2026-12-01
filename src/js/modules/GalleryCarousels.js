@@ -3,6 +3,7 @@
 import $ from 'jquery';
 import Swiper from 'swiper';
 import { Navigation, Autoplay, Mousewheel, Pagination } from 'swiper/modules';
+import { prefersReducedMotion, pauseAutoplayOnFocus } from './CarouselMotion.js';
 
 /**
  * GalleryCarousels - User-controlled carousel component for content showcases
@@ -12,7 +13,8 @@ import { Navigation, Autoplay, Mousewheel, Pagination } from 'swiper/modules';
  *
  * Key features:
  * - No autoplay by default (user-controlled navigation)
- * - Optional autoplay via data-autoplay attribute
+ * - Optional autoplay via data-autoplay attribute, off under reduced motion
+ *   and paused while focus is inside the carousel
  * - Pagination dots for direct slide access
  * - Infinite loop navigation
  * - Centered slides for better visual presentation
@@ -36,6 +38,9 @@ export class GalleryCarousels {
   }
 
   onReady() {
+    // Reduced motion: no autoplay, and slides change without a transition.
+    const reducedMotion = prefersReducedMotion();
+
     $('.ux-gallery-carousel').each((index, carousel) => {
       const $carousel = $(carousel);
       $carousel.attr('id', `ux-gallery-carousel-${index}`);
@@ -45,8 +50,9 @@ export class GalleryCarousels {
 
       // Check for autoplay data attribute (boolean)
       const hasAutoplay =
-        $carousel.data('autoplay') === true ||
-        $carousel.data('autoplay') === '';
+        !reducedMotion &&
+        ($carousel.data('autoplay') === true ||
+          $carousel.data('autoplay') === '');
 
       const swiper = new Swiper($carousel.find('.swiper')[0], {
         modules: hasAutoplay
@@ -93,6 +99,9 @@ export class GalleryCarousels {
         // Discrete slide movement (no free mode)
         freeMode: false,
 
+        // 300ms is Swiper's default slide transition.
+        speed: reducedMotion ? 0 : 300,
+
         // Auto width - slides sized by CSS (e.g., 500px quote cards)
         slidesPerView: 'auto',
 
@@ -110,6 +119,8 @@ export class GalleryCarousels {
           },
         },
       });
+
+      pauseAutoplayOnFocus(carousel, swiper);
 
       this.swipers.push(swiper);
     });

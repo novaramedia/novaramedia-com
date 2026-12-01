@@ -3,6 +3,7 @@
 import $ from 'jquery';
 import Swiper from 'swiper';
 import { Navigation, Autoplay, Mousewheel, FreeMode } from 'swiper/modules';
+import { prefersReducedMotion, pauseAutoplayOnFocus } from './CarouselMotion.js';
 
 export class Carousels {
   constructor() {
@@ -10,6 +11,9 @@ export class Carousels {
   }
 
   onReady() {
+    // Reduced motion: no autoplay, and slides change without a transition.
+    const reducedMotion = prefersReducedMotion();
+
     $('.ux-carousel').each((index, carousel) => {
       const $carousel = $(carousel);
       $carousel.attr('id', `ux-carousel-${index}`);
@@ -24,10 +28,14 @@ export class Carousels {
           prevEl: $navLeft[0],
           addIcons: false,
         },
-        autoplay: {
-          delay: 4000,
-          pauseOnMouseEnter: true,
-        },
+        autoplay: reducedMotion
+          ? false
+          : {
+              delay: 4000,
+              pauseOnMouseEnter: true,
+            },
+        // 300ms is Swiper's default slide transition.
+        speed: reducedMotion ? 0 : 300,
         mousewheel: {
           enabled: true,
           thresholdDelta: 4,
@@ -52,6 +60,8 @@ export class Carousels {
           .toggleClass('swiper-button-next--disabled', event.isEnd)
           .attr('tabindex', event.isEnd ? '-1' : null);
       });
+
+      pauseAutoplayOnFocus(carousel, swiper);
 
       this.swipers.push(swiper);
     });

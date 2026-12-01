@@ -88,3 +88,20 @@ button:where(.u-button-reset)
   letter-spacing: inherit
   text-align: inherit
   cursor: pointer
+
+// .ui-ticker under reduced motion — the text holds still and is cut short with
+// an ellipsis instead of scrolling. The left fade goes, since the text now
+// starts at the left edge. Candidate for modules/ui.styl beside the ticker.
+@media (prefers-reduced-motion: reduce)
+  .ui-ticker
+    .ui-ticker__inner
+      display: block
+      overflow: hidden
+      text-overflow: ellipsis
+      animation: none
+
+    .ui-ticker__item
+      display: inline
+
+    .ui-ticker__fade-left
+      display: none

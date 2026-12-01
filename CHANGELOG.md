@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Skip to main content link on every page, shown on keyboard focus
 
+### Changed
+
+- Carousels don't autoplay or animate slide changes, and the Novara Live ticker holds still, for readers whose system asks for reduced motion
+- Carousel autoplay pauses while keyboard focus is inside the carousel
+
 ### Fixed
 
 - Header menu and search toggles open from the keyboard and tell screen readers whether they are open

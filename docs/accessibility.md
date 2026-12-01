@@ -65,7 +65,9 @@ How we build accessible templates, scripts and styles in this theme. Target is W
 
 - Autoplay, tickers and other continuous motion respect `prefers-reduced-motion: reduce`.
 - Scope reduced-motion rules to the component (carousel, ticker). Don't use a global `*` rule that kills every transition on the site.
-- In JavaScript, check `window.matchMedia('(prefers-reduced-motion: reduce)')` before starting autoplay.
+- In JavaScript, check `window.matchMedia('(prefers-reduced-motion: reduce)')` before starting autoplay. The Swiper carousels share `prefersReducedMotion()` in `src/js/modules/CarouselMotion.js`: under reduced motion they start without autoplay and with a slide `speed` of 0.
+- Autoplay stops while focus is inside the carousel and starts again when focus leaves (`pauseAutoplayOnFocus()` in the same module). This applies to everyone, not only under reduced motion.
+- The ticker (`.ui-ticker`) drops its animation under reduced motion and cuts the text short with an ellipsis. There is no pause control for other readers.
 
 ## Focus
 

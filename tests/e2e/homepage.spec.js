@@ -11,6 +11,10 @@ const gotoFresh = require('./helpers/gotoFresh');
 const testResponsive = require('./helpers/testResponsive');
 const verifyCriticalPageStructure = require('./helpers/verifyCriticalPageStructure');
 
+// Swiper keeps its instance on the container element.
+const carouselAutoplayRunning = (carousel) =>
+  carousel.evaluate((element) => Boolean(element.swiper?.autoplay?.running));
+
 test.describe('Homepage', () => {
   // One page load, checks as steps: see "One load per page" in
   // docs/testing/testing.md.
@@ -91,12 +95,57 @@ test.describe('Homepage', () => {
       await expect(page.locator('#above-the-fold')).toBeAttached();
     });
 
+    await test.step('pauses products carousel autoplay while it holds focus', async (step) => {
+      const carousel = page.locator('.front-page__products-bar .swiper');
+
+      // The products bar is optional: it renders only when links are saved.
+      step.skip((await carousel.count()) === 0, 'no products bar');
+
+      await expect.poll(() => carouselAutoplayRunning(carousel)).toBe(true);
+
+      await carousel.locator('a').first().focus();
+      await expect.poll(() => carouselAutoplayRunning(carousel)).toBe(false);
+
+      await page.getByTestId('skip-link').focus();
+      await expect.poll(() => carouselAutoplayRunning(carousel)).toBe(true);
+    });
+
     await test.step('is responsive at different viewports', async () => {
       await testResponsive(page);
     });
 
     await test.step('loads without console errors', async () => {
       expect(consoleErrors).toEqual([]);
+    });
+  });
+
+  // A second load: the carousel reads the preference once, when it starts.
+  test('holds motion still for readers who prefer reduced motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoFresh(page, '/');
+
+    await test.step('products carousel does not autoplay or animate slides', async (step) => {
+      const carousel = page.locator('.front-page__products-bar .swiper');
+
+      step.skip((await carousel.count()) === 0, 'no products bar');
+
+      // Wait for Swiper to start before reading its state.
+      await expect(carousel).toHaveClass(/swiper-initialized/);
+      expect(await carouselAutoplayRunning(carousel)).toBe(false);
+      expect(
+        await carousel.evaluate((element) => element.swiper.params.speed)
+      ).toBe(0);
+    });
+
+    await test.step('ticker does not scroll', async (step) => {
+      const ticker = page.locator('.ui-ticker__inner').first();
+
+      // The ticker belongs to the Novara Live block, which is optional.
+      step.skip((await ticker.count()) === 0, 'no ticker on the page');
+
+      await expect(ticker).toHaveCSS('animation-name', 'none');
     });
   });
 });
