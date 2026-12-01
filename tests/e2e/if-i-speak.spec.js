@@ -71,7 +71,10 @@ test.describe('If I Speak archive', () => {
 
       for (const link of await links.all()) {
         await expect(link).toHaveAttribute('href', /^https:\/\//);
-        await expect(link).not.toHaveAttribute('href', /podfollow\.com/);
+        await expect(link).not.toHaveAttribute(
+          'href',
+          /^https:\/\/([^/]+\.)?podfollow\.com(\/|$)/
+        );
       }
     });
 

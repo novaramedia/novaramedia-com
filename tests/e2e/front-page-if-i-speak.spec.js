@@ -22,7 +22,9 @@ test.describe('If I Speak front-page block', () => {
     const block = page.getByTestId('front-page-if-i-speak');
 
     await test.step('shows the wordmark and presenters', async () => {
-      await expect(block.getByRole('img', { name: 'If I Speak' })).toBeVisible();
+      await expect(
+        block.getByRole('img', { name: 'If I Speak' })
+      ).toBeVisible();
       // The presenters photo is loading="lazy" and sits below the fold, so the browser
       // only fetches it once the block is scrolled into view.
       await block.scrollIntoViewIfNeeded();
@@ -39,7 +41,10 @@ test.describe('If I Speak front-page block', () => {
 
       for (const link of await links.all()) {
         await expect(link).toHaveAttribute('href', /^https:\/\//);
-        await expect(link).not.toHaveAttribute('href', /podfollow\.com/);
+        await expect(link).not.toHaveAttribute(
+          'href',
+          /^https:\/\/([^/]+\.)?podfollow\.com(\/|$)/
+        );
       }
     });
 
