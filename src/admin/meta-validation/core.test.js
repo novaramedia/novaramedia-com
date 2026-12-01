@@ -2,9 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { countWords, isEmptyText, validateField } from './core.js';
 
-test( 'countWords matches historic behaviour', () => {
+test( 'countWords counts whitespace-separated words', () => {
   assert.equal( countWords( '' ), 0 );
+  assert.equal( countWords( '   ' ), 0 );
   assert.equal( countWords( 'one two three' ), 3 );
+} );
+
+test( 'countWords ignores leading and trailing whitespace', () => {
+  assert.equal( countWords( ' one two three' ), 3 );
+  assert.equal( countWords( '\none two three \n' ), 3 );
+} );
+
+test( 'countWords does not count standalone punctuation', () => {
+  assert.equal( countWords( 'one – two' ), 2 );
+  assert.equal( countWords( 'café & 24 naïve' ), 3 );
 } );
 
 test( 'isEmptyText treats whitespace as empty', () => {
@@ -46,12 +57,20 @@ test( 'category slug missing from map means not required (safe fail)', () => {
   assert.equal( result.valid, true );
 } );
 
-test( 'word length over limit fails with the historic message', () => {
+test( 'word length over limit fails', () => {
   const result = validateField(
     { value: 'a b c d', text: 'a b c d', rules: { wordLength: 3 } }, [], {}
   );
   assert.equal( result.valid, false );
-  assert.deepEqual( result.failures, [ 'Excess word length. Must be less than 3 words.' ] );
+  assert.deepEqual( result.failures, [ 'Excess word length. Must be 3 words or fewer.' ] );
+} );
+
+test( 'word length at the limit passes, with or without leading whitespace', () => {
+  const atLimit = validateField( { value: 'a b c', text: 'a b c', rules: { wordLength: 3 } }, [], {} );
+  const padded = validateField( { value: ' a b c', text: ' a b c', rules: { wordLength: 3 } }, [], {} );
+
+  assert.equal( atLimit.valid, true );
+  assert.equal( padded.valid, true );
 } );
 
 test( 'word length and required can both fail', () => {

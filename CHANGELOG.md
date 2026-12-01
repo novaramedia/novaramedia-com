@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Episode titles and thumbnails in the front-page Do Your Own Research block link to their own episode
+- Word limit on options fields no longer counts leading whitespace or standalone punctuation as words
 
 ## [4.11.0] - 2026-11-23
 

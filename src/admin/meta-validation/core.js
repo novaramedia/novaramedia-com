@@ -3,9 +3,11 @@
  * Markup stripping happens in dom.js; `text` arrives already stripped.
  */
 
-// Split regex matches the historic classic implementation exactly.
+// Whitespace-separated tokens that contain a letter or digit, so leading or
+// trailing whitespace and standalone punctuation (a spaced dash, an
+// ampersand) are not counted as words.
 export const countWords = ( stringInput ) =>
-  ( stringInput.length && stringInput.split( /\s+\b/ ).length ) || 0;
+  stringInput.split( /\s+/ ).filter( ( token ) => /[\p{L}\p{N}]/u.test( token ) ).length;
 
 export const isEmptyText = ( text ) => ! text || ! text.trim();
 
@@ -33,7 +35,7 @@ export const validateField = ( { value, text, rules }, activeCategoryIds, catego
   const failures = [];
 
   if ( typeof rules.wordLength !== 'undefined' && countWords( value ) > rules.wordLength ) {
-    failures.push( `Excess word length. Must be less than ${ rules.wordLength } words.` );
+    failures.push( `Excess word length. Must be ${ rules.wordLength } words or fewer.` );
   }
 
   // Whether the post is in the named category or any of its descendants —
