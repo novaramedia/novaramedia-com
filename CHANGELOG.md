@@ -9,44 +9,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- PHPUnit suite for theme PHP logic: Brain Monkey stubs WordPress
-- Donation forms now pass which form was used, the page, the referring site and any campaign tags on to the donation app, so we can start recording what leads people to donate
 - Skip to main content link on every page, shown on keyboard focus
-
-### Changed
-
-- Playwright staging tests skip a push to an open PR that only changes docs
-- Branded category archives use a block per brand (`if-i-speak-archive__wordmark`) instead of nested `category-archive__<brand>__<element>` classes
-- BEM naming rules added to the AI coding guidelines
-- Deprecation policy: remove deprecated code once verified unused in the repo and the production database; the 4-minor window is now a deadline, not a wait
-- Webpack production build runs PNGs through a lossless optimisation pass (oxipng); `src/img` holds the unoptimised originals again
-- Playwright staging tests load each page once instead of once per check, cutting the CI job from about 4 minutes to under 2
-- Playwright staging tests skip draft and Dependabot PRs, and a new push cancels the PR's previous run
-
-### Removed
-
-- Legacy newsletter page templates (`page-newsletters.php`, `page__newsletter.php` "Newsletter" template) and their page meta box, deprecated since 4.2.0
 
 ### Fixed
 
-- Newsletter signup forms now include the hidden `nm_hp` honeypot field the signup service checks, so its bot filter actually catches form-filling bots. Until now the field was never sent, so the filter did nothing
-- Playwright staging tests no longer deploy and run for PRs that only change `docs/`, markdown or `.claude/` files — the ignore list pointed at a nonexistent `.docs/` folder and only matched root-level markdown
-- Permanently deleting a post now purges Kinsta and Cloudflare caches — deleted pages previously stayed live at the edge until TTL expiry
-- Make Links External editor button now applies to every link in the post when nothing is selected, and no longer skips links that already carry a `rel` such as nofollow
 - Header menu and search toggles open from the keyboard and tell screen readers whether they are open
 - Support form arrow keys stay within the frequency or amount group instead of jumping between them
 - Homepage products carousel arrows can be reached and used from the keyboard
 - Gallery and supporter quote carousel arrows and dots can be reached and used from the keyboard
 - Support banner expand and minimise controls, the audio and video post Resources toggle, and the newsletter signup error dismiss work from the keyboard
 
+## [4.11.0] - 2026-11-23
+
+### Added
+
+- Post pickers show the post's title beneath the ID, with a warning when the ID is missing or the post isn't published
+- Above the Fold options page previews the section as the front page will show it
+- Donation forms pass the form used, the page, the referring site and any campaign tags to the donation app
+- PHPUnit suite for theme PHP logic
+- Log of full page-cache purges (`nm_cache_purge_log` option)
+
+### Changed
+
+- Empty paragraphs and blank lines are stripped from post content, excerpts and text meta fields on save
+- Branded category archives use a block per brand instead of nested `category-archive__<brand>__<element>` classes
+- BEM naming rules added to the AI coding guidelines
+- Deprecation policy: deprecated code is removed once verified unused in the repo and the production database
+- Production build runs PNGs through a lossless optimisation pass (oxipng); `src/img` holds the unoptimised originals again
+- Playwright staging tests load each page once, skip docs-only, draft and Dependabot PRs, and a new push cancels the PR's previous run
+- CMB2 Post Search field addon forked into the theme; composer dependency removed
+- Local development needs Node 22.22.2+ or 24.15+
+
 ### Removed
 
-- Legacy front page banner selects, replaced by the Front Page → Layout page in 4.7.0. The front page shows no sections until a layout is saved
-- Do Your Own Research category map fields, replaced by per-season maps under Products → Do Your Own Research in 4.10.0
+- Legacy newsletter page templates and their page meta box, deprecated since 4.2.0
+- Legacy front page banner selects, replaced by the Front Page Layout page in 4.7.0. The front page shows no sections until a layout is saved
+- Do Your Own Research category map fields, replaced by per-season maps in 4.10.0
+
+### Fixed
+
+- Saving a theme options page now clears the page caches, so homepage and site-wide changes reach logged-out readers straight away
+- Menu and term edits, contributor renames and Mailchimp key changes clear the page caches too
+- Permanently deleted posts are cleared from the page caches instead of staying live until the cache expired
+- Newsletter signup forms now send the honeypot field the signup service's bot filter checks
+- Make Links External button applies to every link in the post when nothing is selected, and no longer skips links that already have a `rel`
+- Committed, Foreign Agent and Death in Westminster archive listen links point at each show's own Apple Podcasts page and RSS feed
 
 ### Security
 
-- Batch dependency update clearing all fixable Dependabot alerts, including both criticals, with @wordpress/scripts 34→35. Dev-only; built theme and block assets unchanged
+- Dependency updates clearing all fixable Dependabot alerts, including both criticals: @wordpress/scripts 34→37, CMB2 2.11.0→2.13.5, jQuery 4.0.0→4.1.0
 
 ## [4.10.0] - 2026-10-01
 
