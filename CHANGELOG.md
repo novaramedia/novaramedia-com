@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Homepage products carousel arrows can be reached and used from the keyboard
 - Gallery and supporter quote carousel arrows and dots can be reached and used from the keyboard
 - Support banner expand and minimise controls, the audio and video post Resources toggle, and the newsletter signup error dismiss work from the keyboard
+- Episode titles and thumbnails in the front-page Do Your Own Research block link to their own episode
 
 ## [4.11.0] - 2026-11-23
 
