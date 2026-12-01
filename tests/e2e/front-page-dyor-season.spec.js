@@ -68,7 +68,7 @@ test.describe('Do Your Own Research front-page block', () => {
               !link.closest('[data-testid="dyor-episode-card"]') &&
               link.dataset.testid !== 'dyor-featured-episode' &&
               // The newest episode's thumbnail, shown when it has no video.
-              link.getAttribute('aria-hidden') !== 'true'
+              link.dataset.testid !== 'dyor-featured-thumbnail'
           )
           .map((link) => link.getAttribute('href'))
       );

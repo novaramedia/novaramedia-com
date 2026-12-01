@@ -7,8 +7,8 @@
  * one: the season intro and a map button on the left, the newest episode on
  * the right, and a row of four more episodes from the same season once it has
  * five. Episode titles and thumbnails link to their own episode; the map
- * button and "See All" go to the archive. Each card in the row is one link
- * around the thumbnail and title.
+ * button and "See All" go to the archive. Cards follow the shared
+ * card markup: tag outside, thumbnail and title each linked.
  *
  * Falls back to `dyor.php` when the newest episode has no season set.
  */
@@ -111,7 +111,7 @@ $top_right_spacing = empty( $recent ) ? 'mb-0' : 'mb-4';
               </div>
               <?php } else { ?>
               <div class="mb-3">
-                <a href="<?php echo esc_url( get_the_permalink( $featured->ID ) ); ?>" class="ui-hover" tabindex="-1" aria-hidden="true">
+                <a href="<?php echo esc_url( get_the_permalink( $featured->ID ) ); ?>" class="ui-hover" data-testid="dyor-featured-thumbnail">
                   <?php render_thumbnail( $featured->ID, 'col12-16to9', array( 'class' => 'ui-rounded-box' ) ); ?>
                 </a>
               </div>
