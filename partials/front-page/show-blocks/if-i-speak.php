@@ -71,7 +71,7 @@ $presenters_sizes = '(max-width: 759px) 250px, (max-width: 1104px) 33vw, 600px';
           </a>
         </h3>
         <?php if ( ! empty( $blurb ) ) { ?>
-        <div class="front-page-if-i-speak__copy font-size-12 font-size-xl-10 font-size-s-11 text-wrap-pretty mb-5 mb-s-4">
+        <div class="front-page-if-i-speak__copy font-size-12 font-size-xl-10 font-size-s-11 text-wrap-balance mb-5 mb-s-4">
           <?php echo wp_kses_post( $blurb ); ?>
         </div>
         <?php } ?>
