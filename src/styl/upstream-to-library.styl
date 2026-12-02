@@ -50,3 +50,28 @@ html
 
 body
   background-color: var(--page-background)
+
+// .ui-button--{breakpoint}-small — responsive versions of .ui-button--small, named like the
+// font-size and spacing utilities (font-size-l-10, mb-s-4). The values live once in the
+// mixin; when promoted, modules/ui.styl's own &--small should call it too.
+ui-button-small()
+  height: 2.1875rem
+  font-size: 1rem
+  line-height: 1rem
+  padding: 0.4375rem 0.8125rem 0.5625rem 0.8125rem
+
+@media screen and (max-width: $breakpoint-xl)
+  .ui-button--xl-small
+    ui-button-small()
+
+@media screen and (max-width: $breakpoint-l)
+  .ui-button--l-small
+    ui-button-small()
+
+@media screen and (max-width: $breakpoint-m)
+  .ui-button--m-small
+    ui-button-small()
+
+@media screen and (max-width: $breakpoint-s)
+  .ui-button--s-small
+    ui-button-small()

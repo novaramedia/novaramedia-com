@@ -21,7 +21,7 @@ $formatted_description = get_term_meta( $category->term_id, '_nm_category_format
           <div class="if-i-speak-archive__copy font-size-12 font-size-s-11 mb-5 mb-s-4" data-testid="if-i-speak-blurb">
             <?php echo ! empty( $formatted_description ) ? wp_kses_post( wpautop( $formatted_description ) ) : category_description(); ?>
           </div>
-          <?php get_template_part( 'partials/specials/if-i-speak-follow-links' ); ?>
+          <?php get_template_part( 'partials/components/podcast-follow-links', null, array( 'button_classes' => 'ui-button--s-small' ) ); ?>
         </div>
         <div class="if-i-speak-archive__presenters grid-item is-xxl-12 is-s-24">
           <?php

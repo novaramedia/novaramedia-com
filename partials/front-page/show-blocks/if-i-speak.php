@@ -65,7 +65,7 @@ $presenters_sizes = '(max-width: 759px) 250px, (max-width: 1104px) 33vw, 600px';
         <h3 class="mb-5 mb-s-4">
           <?php // The inlined SVG's <title> names the link "If I Speak"; the span is only a styling hook. ?>
           <a href="<?php echo esc_url( $category_link ); ?>" class="ui-hover u-display-block">
-            <span class="front-page-if-i-speak__wordmark">
+            <span class="front-page-if-i-speak__wordmark font-color-red u-display-block">
               <?php echo nm_get_file( '/dist/img/products/if-i-speak/if-i-speak-wordmark.svg' ); ?>
             </span>
           </a>
@@ -77,9 +77,12 @@ $presenters_sizes = '(max-width: 759px) 250px, (max-width: 1104px) 33vw, 600px';
         <?php } ?>
         <?php
         get_template_part(
-          'partials/specials/if-i-speak-follow-links',
+          'partials/components/podcast-follow-links',
           null,
-          array( 'testid' => 'front-page-if-i-speak-follow-links' )
+          array(
+            'button_classes' => 'ui-button--l-small',
+            'testid'         => 'front-page-if-i-speak-follow-links',
+          )
         );
         ?>
       </div>
@@ -111,7 +114,7 @@ $presenters_sizes = '(max-width: 759px) 250px, (max-width: 1104px) 33vw, 600px';
                 <?php render_post_ui_tags( $iis_post->ID, false, true ); ?>
               </div>
               <a href="<?php echo esc_url( get_the_permalink( $iis_post->ID ) ); ?>" class="ui-hover">
-                <h5 class="front-page-if-i-speak__title font-size-11 font-size-l-10 font-weight-bold text-wrap-pretty"><?php echo esc_html( get_the_title( $iis_post->ID ) ); ?></h5>
+                <h5 class="font-color-red font-size-11 font-size-l-10 font-weight-bold text-wrap-pretty"><?php echo esc_html( get_the_title( $iis_post->ID ) ); ?></h5>
               </a>
             </div>
             <?php } ?>
