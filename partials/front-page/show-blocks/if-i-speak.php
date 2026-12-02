@@ -4,9 +4,11 @@
  *
  * One white box, three columns at desktop: wordmark, blurb and follow links; the
  * presenters cut-out sitting on the box's bottom edge; and a scrolling list of recent
- * episodes that fades out at the bottom. From $breakpoint-l down the columns go to a
- * third each, with a smaller wordmark, blurb and follow buttons and the cut-out spilling
- * past its column so the box stays short. Below $breakpoint-s the columns stack and the
+ * episodes that fades out at the bottom. From $breakpoint-xl down the blurb is smaller, and
+ * down to $breakpoint-l the cut-out is sized by the box's height so the presenters fill it
+ * top to bottom. From $breakpoint-l down the columns go to a third each, with a smaller
+ * wordmark and follow buttons and the cut-out spilling past its column so the box stays
+ * short. Below $breakpoint-s the columns stack and the
  * list shows three episodes with no scroller. Follows docs/architecture/boxed-sections.md.
  *
  * The blurb is the short front-page copy from Products → If I Speak, so the archive
@@ -69,7 +71,7 @@ $presenters_sizes = '(max-width: 759px) 250px, (max-width: 1104px) 33vw, 600px';
           </a>
         </h3>
         <?php if ( ! empty( $blurb ) ) { ?>
-        <div class="front-page-if-i-speak__copy font-size-12 font-size-l-10 font-size-s-11 text-wrap-pretty mb-5 mb-s-4">
+        <div class="front-page-if-i-speak__copy font-size-12 font-size-xl-10 font-size-s-11 text-wrap-pretty mb-5 mb-s-4">
           <?php echo wp_kses_post( $blurb ); ?>
         </div>
         <?php } ?>

@@ -201,6 +201,30 @@
   .front-page-if-i-speak .podcast-follow-links__list > li:first-child
     flex-basis: 100%
 
+// Below the widest desktop the follow buttons wrap onto two rows, so the text column is
+// taller than the cut-out at its column's width and the presenters sit low in the box with
+// white space above their heads. Here the cut-out is sized by the box's height instead:
+// the picture fills the column top to bottom and the image takes that full height, centred,
+// spilling past the column's sides where it is wider (the asset's edges are transparent).
+// The column no longer adds height of its own, so the text column sets the box.
+@media screen and (min-width: ($breakpoint-l + 1)) and (max-width: $breakpoint-xl)
+  .front-page-if-i-speak__presenters
+    align-self: stretch
+    position: relative
+
+    picture
+      position: absolute
+      top: 0
+      bottom: 0
+      left: 50%
+      transform: translateX(-50%)
+      pointer-events: none
+
+    img
+      width: auto
+      max-width: none
+      height: 100%
+
 // Between the stacked and desktop layouts the three columns narrow to a third each and
 // the cut-out shrinks to its column, so the text column sets a tall box with a small photo
 // at its foot. A smaller wordmark and smaller buttons keep the text column short, and the
