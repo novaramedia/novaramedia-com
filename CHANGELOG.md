@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - If I Speak front-page product block
 - Products → If I Speak options page, with a short blurb for the front-page block
+- Unit tests for JavaScript helpers (`npm run test:js`), run in CI
+- Required post meta validation now covers the block editor (was classic editor only), including the Novara Live exemption (4.8.1) and required-alongside (4.10.0) rules, which now run from one shared rule set in both editors
 
 ### Changed
 
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scroller fades follow the scroll position and stay hidden when a list doesn't need scrolling
 - Episode titles and thumbnails in the front-page Do Your Own Research block link to their own episode
+- Word limit on options fields no longer counts leading whitespace or standalone punctuation as words
 
 ## [4.11.0] - 2026-11-23
 
