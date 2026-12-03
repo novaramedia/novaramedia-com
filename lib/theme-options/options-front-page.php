@@ -730,8 +730,10 @@ function nm_register_front_page_options_metabox() {
     $secondary_options = new_cmb2_box(
         array(
             'id'           => 'nm_secondary_options_page',
-            'title'        => 'Links Bar',
+            'title'        => 'Products Bar',
             'object_types' => array( 'options-page' ),
+            // "links_bar" in this option key and the group field id below is a legacy of the
+            // form's old "Links Bar" name. Kept so saved values load without a data migration.
             'option_key'   => 'nm_front_page_links_bar_options',
             'parent_slug'  => 'nm_front_page_options',
             'capability'   => 'edit_posts',

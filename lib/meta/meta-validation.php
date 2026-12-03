@@ -97,7 +97,7 @@ function nm_meta_validation_enqueue( $handle, $entry ) {
 
 /**
  * Classic bundle: hook cmb2_after_form so the script loads exactly where a
- * CMB2 form rendered (post edit screens, Links Bar and fundraising options
+ * CMB2 form rendered (post edit screens, Products Bar and fundraising options
  * pages) — same reach as the old inline print. The bundle self-no-ops when
  * no known form / no validated fields exist, and the block editor page has
  * no #post form, but skip it there explicitly anyway.
