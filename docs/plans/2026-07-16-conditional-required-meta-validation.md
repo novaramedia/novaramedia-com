@@ -17,7 +17,7 @@
 - No changes to Webpack/build system; no `dist/` commits (no source assets change here)
 - Fork version bumps 0.3.2 → 0.4.0 in the final task (0.3.2 was the branch state when this plan was written; PR #568 overall moves the header 0.2.0 → 0.4.0), with docblock updated in the same commit as the behaviour it documents (sync-docs rule)
 - No automated test harness exists for this inline admin script — every task carries manual verification steps against the local DevKinsta site (`novaramediacom` local WP admin)
-- Options-page forms (Links Bar `#nm_secondary_options_page`, fundraising `#nm_fundraising_options`) must keep current always-validate behaviour
+- Options-page forms (Products Bar `#nm_secondary_options_page`, fundraising `#nm_fundraising_options`) must keep current always-validate behaviour
 
 ---
 
@@ -63,7 +63,7 @@ On the local DevKinsta site (`novaramediacom`), wp-admin → Posts → Add New (
 3. Same draft → **Publish** → expected: blocked; alert lists Standfirst + Short description; rows highlighted.
 4. Fill Standfirst + Short description → **Publish** → expected: publishes.
 5. Published post → blank out Standfirst → **Update** → expected: blocked.
-6. Appearance/theme options → Links Bar options page → submit with a field that violates word-length validation → expected: still blocked (gate doesn't leak).
+6. Appearance/theme options → Products Bar options page → submit with a field that violates word-length validation → expected: still blocked (gate doesn't leak).
 
 - [ ] **Step 3: Commit**
 

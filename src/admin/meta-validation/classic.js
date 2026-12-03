@@ -4,7 +4,7 @@
  *
  * Gating: drafts and previews save freely; validation only runs for
  * publish-type submits (Publish / Schedule / Update / Submit for Review).
- * Options page forms (Links Bar, fundraising) have neither gate element and
+ * Options page forms (Products Bar, fundraising) have neither gate element and
  * always validate.
  */
 

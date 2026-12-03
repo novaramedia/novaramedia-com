@@ -165,7 +165,7 @@ re-highlights the failing rows. Autosaves and previews pass through.
 | Block editor: first publish rejected, then one field fixed | Remaining failing rows stay highlighted until fixed or the post is saved as a draft |
 | Block editor: a synced pattern or template opened in place ("Edit original") | Gate stands down; the other entity saves regardless of the post's fields, and the gate resumes on return |
 | Block editor: autosave of a published post while locked | Blocked with the manual save (lockPostSaving gates autosave too) — divergence from classic, accepted |
-| Options pages (Links Bar, fundraising) | Classic adapter only, unchanged |
+| Options pages (Products Bar, fundraising) | Classic adapter only, unchanged |
 
 ## Testing
 

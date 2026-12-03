@@ -97,7 +97,7 @@ if ( $( '#wp-preview' ).val() === 'dopreview' ) return;       // Preview
 
 - `submitter` undefined (older browser, programmatic submit) → falls through
   to validating. Safe default = current behaviour.
-- Options page forms (Links Bar, fundraising) have no `#save-post` /
+- Options page forms (Products Bar, fundraising) have no `#save-post` /
   `#wp-preview`; always validate, unchanged.
 
 **Conditional required check** inside the field loop:
@@ -163,5 +163,5 @@ and no error shown. A future rev could add format rules (e.g.
 4. Publish post ticked only in child category of audio, empty Soundcloud URL → blocked.
 5. Preview a draft with empty required fields → preview opens.
 6. Publish with empty standfirst → still blocked (existing behaviour intact).
-7. Links Bar options page save with invalid field → still blocked (gate
+7. Products Bar options page save with invalid field → still blocked (gate
    doesn't leak into options forms).
