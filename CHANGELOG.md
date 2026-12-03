@@ -10,31 +10,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Search suggests matching shows, newsletters and site sections above results, with a pre-filled search form
-- PHPUnit suite for theme PHP logic: Brain Monkey stubs WordPress
-- Donation forms now pass which form was used, the page, the referring site and any campaign tags on to the donation app, so we can start recording what leads people to donate
+- Unit tests for JavaScript helpers (`npm run test:js`), run in CI
+- Required post meta validation now covers the block editor (was classic editor only), including the Novara Live exemption (4.8.1) and required-alongside (4.10.0) rules, which now run from one shared rule set in both editors
 
 ### Changed
 
-- Playwright staging tests skip a push to an open PR that only changes docs
-- Branded category archives use a block per brand (`if-i-speak-archive__wordmark`) instead of nested `category-archive__<brand>__<element>` classes
-- BEM naming rules added to the AI coding guidelines
-- Webpack production build runs PNGs through a lossless optimisation pass (oxipng); `src/img` holds the unoptimised originals again
-- Playwright staging tests load each page once instead of once per check, cutting the CI job from about 4 minutes to under 2
-- Playwright staging tests skip draft and Dependabot PRs, and a new push cancels the PR's previous run
+- Newsletter sign-up forms post to the sign-up service's new rate-limited address (`/api/newsletter-signup`). Someone who hits the limit, or whose request doesn't get through, sees "Couldn't send. If you've tried a few times, wait a few minutes and try again" instead of "General error"
 
 ### Fixed
 
-- Playwright staging tests no longer deploy and run for PRs that only change `docs/`, markdown or `.claude/` files — the ignore list pointed at a nonexistent `.docs/` folder and only matched root-level markdown
-- Permanently deleting a post now purges Kinsta and Cloudflare caches — deleted pages previously stayed live at the edge until TTL expiry
+- Episode titles and thumbnails in the front-page Do Your Own Research block link to their own episode
+- Word limit on options fields no longer counts leading whitespace or standalone punctuation as words
+
+## [4.11.0] - 2026-11-23
+
+### Added
+
+- Post pickers show the post's title beneath the ID, with a warning when the ID is missing or the post isn't published
+- Above the Fold options page previews the section as the front page will show it
+- Donation forms pass the form used, the page, the referring site and any campaign tags to the donation app
+- PHPUnit suite for theme PHP logic
+- Log of full page-cache purges (`nm_cache_purge_log` option)
+
+### Changed
+
+- Empty paragraphs and blank lines are stripped from post content, excerpts and text meta fields on save
+- Branded category archives use a block per brand instead of nested `category-archive__<brand>__<element>` classes
+- BEM naming rules added to the AI coding guidelines
+- Deprecation policy: deprecated code is removed once verified unused in the repo and the production database
+- Production build runs PNGs through a lossless optimisation pass (oxipng); `src/img` holds the unoptimised originals again
+- Playwright staging tests load each page once, skip docs-only, draft and Dependabot PRs, and a new push cancels the PR's previous run
+- CMB2 Post Search field addon forked into the theme; composer dependency removed
+- Local development needs Node 22.22.2+ or 24.15+
 
 ### Removed
 
-- Legacy front page banner selects, replaced by the Front Page → Layout page in 4.7.0. The front page shows no sections until a layout is saved
-- Do Your Own Research category map fields, replaced by per-season maps under Products → Do Your Own Research in 4.10.0
+- Legacy newsletter page templates and their page meta box, deprecated since 4.2.0
+- Legacy front page banner selects, replaced by the Front Page Layout page in 4.7.0. The front page shows no sections until a layout is saved
+- Do Your Own Research category map fields, replaced by per-season maps in 4.10.0
+
+### Fixed
+
+- Saving a theme options page now clears the page caches, so homepage and site-wide changes reach logged-out readers straight away
+- Menu and term edits, contributor renames and Mailchimp key changes clear the page caches too
+- Permanently deleted posts are cleared from the page caches instead of staying live until the cache expired
+- Newsletter signup forms now send the honeypot field the signup service's bot filter checks
+- Make Links External button applies to every link in the post when nothing is selected, and no longer skips links that already have a `rel`
+- Committed, Foreign Agent and Death in Westminster archive listen links point at each show's own Apple Podcasts page and RSS feed
 
 ### Security
 
-- Batch dependency update clearing all fixable Dependabot alerts, including both criticals, with @wordpress/scripts 34→35. Dev-only; built theme and block assets unchanged
+- Dependency updates clearing all fixable Dependabot alerts, including both criticals: @wordpress/scripts 34→37, CMB2 2.11.0→2.13.5, jQuery 4.0.0→4.1.0
 
 ## [4.10.0] - 2026-10-01
 

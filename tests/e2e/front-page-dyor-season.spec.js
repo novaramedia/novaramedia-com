@@ -3,8 +3,8 @@
  *
  * Optional block: skipped when it isn't in the front-page layout. Structural
  * checks only — the season, episode and copy change with every release of the
- * show. The block's job is to drive readers to the archive, so every link
- * must go there rather than to single posts. Checks for optional parts of the
+ * show. Episode titles and thumbnails link to their own episode; the map
+ * button and "See All" go to the archive. Checks for optional parts of the
  * block (season label, map button, the more-episodes row) skip just their own
  * step when that part is absent.
  */
@@ -51,10 +51,27 @@ test.describe('Do Your Own Research front-page block', () => {
       await expect(label).toHaveText(/^Season \d+/);
     });
 
-    await test.step('links only to the archive', async () => {
-      const hrefs = await block
-        .locator('a[href]')
-        .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    await test.step('links the newest episode to its own page', async () => {
+      const featured = block.getByTestId('dyor-featured-episode');
+
+      await expect(featured.getByRole('heading', { level: 3 })).not.toHaveText(
+        ''
+      );
+      await expect(featured).not.toHaveAttribute('href', ARCHIVE_URL_PATTERN);
+    });
+
+    await test.step('links to the archive outside the episodes', async () => {
+      const hrefs = await block.locator('a[href]').evaluateAll((links) =>
+        links
+          .filter(
+            (link) =>
+              !link.closest('[data-testid="dyor-episode-card"]') &&
+              link.dataset.testid !== 'dyor-featured-episode' &&
+              // The newest episode's thumbnail, shown when it has no video.
+              link.dataset.testid !== 'dyor-featured-thumbnail'
+          )
+          .map((link) => link.getAttribute('href'))
+      );
 
       expect(hrefs.length).toBeGreaterThan(0);
       for (const href of hrefs) {
@@ -89,9 +106,27 @@ test.describe('Do Your Own Research front-page block', () => {
         'season has under five episodes'
       );
 
-      // Each card in the row is a quarter-width grid item.
-      const cards = block.locator('.grid-item.is-xxl-6');
+      const cards = block.getByTestId('dyor-episode-card');
       await expect(cards).toHaveCount(4);
+
+      // Same shape as the other front-page video cards: the thumbnail and
+      // the title each link to the episode, and the tag sits outside both.
+      const hrefs = [];
+      for (const card of await cards.all()) {
+        const thumbnailLink = card.locator('a:has(img)');
+        const titleLink = card.locator('a:has(h4)');
+        await expect(thumbnailLink).toHaveCount(1);
+        await expect(titleLink).toHaveCount(1);
+        await expect(
+          titleLink.getByRole('heading', { level: 4 })
+        ).not.toHaveText('');
+
+        const href = await titleLink.getAttribute('href');
+        expect(href).not.toMatch(ARCHIVE_URL_PATTERN);
+        expect(await thumbnailLink.getAttribute('href')).toBe(href);
+        hrefs.push(href);
+      }
+      expect(new Set(hrefs).size).toBe(4);
     });
 
     await test.step('stays visible across viewports', async () => {

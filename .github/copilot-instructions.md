@@ -116,6 +116,22 @@ For features that are unique to the project and not needed in the library, we wr
 ### Meta
 - **CMB2**: Meta box framework for custom fields (`lib/meta/`)
 - **Theme Options**: ACF-style options in `lib/theme-options/`
+- **Empty paragraphs are stripped on save**: post content, excerpts and CMB2 text fields (`text`, `text_small`, `textarea`, `textarea_small`, `wysiwyg`) pass through `nm_strip_empty_paragraphs()` when saved (`lib/functions-filters.php`). Never trim blank lines in templates, and never rely on editor-inserted blank lines for spacing — spacing is CSS.
+  - Wrong: `echo wpautop( trim( preg_replace( '/(&nbsp;\s*)+$/', '', $short_desc ) ) );`
+  - Right: `echo wpautop( $short_desc );` — the stored value is already clean; add margin in the stylesheet if a layout needs space.
+
+### Page cache
+
+Logged-out pages are served from Kinsta and Cloudflare APO page caches (`docs/architecture/page-cache.md`). `wp_cache_flush()` clears only the object cache — never use it to fix stale pages.
+
+- New CMB2 options pages are purged automatically by `nm_purge_caches_on_options_save()`; don't add per-page flush hooks.
+- Post or term meta that renders on pages other than its own must add those URLs to the `KinstaCache/purgeImmediate` and `cloudflare_purge_by_url` filters, as the contributor purge in `lib/functions-cache-purge.php` does.
+
+Anti-example — clears Redis, readers still see the old page:
+
+```php
+add_action( 'cmb2_save_options-page_fields', function () { wp_cache_flush(); } );
+```
 
 ### Data Flow
 
@@ -141,6 +157,9 @@ wp_localize_script('site-js', 'WP', $global_javascript_variables);
 ### Code Standards
 - **CSS**: BEM, one `__` per class; see "Class naming (BEM)" above
 - **PHP**: WordPress coding standards with PHPCS configuration
+- **Deprecation**: tag with `@deprecated X.Y.Z <replacement note>` in a docblock, on functions, classes and whole files alike. Remove as soon as there are no repo callers and no production DB use; overdue after 4 minors or the next major, whichever comes first. Full rule: `docs/deprecation.md`
+  - Wrong: `/* DEPRECATED @ VERSION 4.2.0 TO BE REMOVED AFTER MIGRATION */` (free-text marker, invisible to the audit)
+  - Right: `/** @deprecated 4.2.0 No replacement. */`
 
 ### Dependencies
 - **Frontend**: jQuery, Lodash (partial imports), Luxon, Lazysizes, Swiper
