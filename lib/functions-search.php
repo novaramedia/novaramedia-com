@@ -56,6 +56,18 @@ const NM_SEARCH_FILLER_WORDS = array( 'the', 'and', 'for', 'with', 'from', 'your
 const NM_SEARCH_DESTINATIONS_LIMIT = 6;
 
 /**
+ * Typo tolerance: a typed word of this many letters or more may be one
+ * letter off a word in a name. Shorter words must match exactly, so "love"
+ * does not suggest Novara Live.
+ */
+const NM_SEARCH_TYPO_MIN_LENGTH = 5;
+
+/**
+ * Typo tolerance: from this many letters a typed word may be two letters off.
+ */
+const NM_SEARCH_TYPO_TWO_EDITS_MIN_LENGTH = 9;
+
+/**
  * Fixed site sections that can be matched by keyword.
  *
  * Each entry is an array with 'label', 'url' and 'keywords'. Matching rules
@@ -92,6 +104,12 @@ function nm_get_search_destinations() {
       'url'      => home_url( '/support/' ),
       'keywords' => array( 'support', 'donate', 'donation', 'subscribe', 'membership' ),
     ),
+    // No contact page: contact details are on the About page.
+    array(
+      'label'    => 'Contact',
+      'url'      => home_url( '/about/' ),
+      'keywords' => array( 'contact', 'email', 'get in touch', 'press' ),
+    ),
   );
 }
 
@@ -126,6 +144,9 @@ function nm_get_search_destination_keywords() {
  *   matches "IMOBastani", "port" does not match "Report"). A query that is
  *   only a filler word ("the", "your") never matches this way, so it does
  *   not suggest every name that contains it.
+ * - Every typed word is close to a word in the keyword, for a reader who
+ *   misspells a name: "cortardo" and "corrado" match "The Cortado",
+ *   "novra live" matches "Novara Live". See nm_search_word_is_close().
  *
  * @param string   $query    Lowercased search query.
  * @param string[] $keywords Keywords.
@@ -151,9 +172,86 @@ function nm_search_query_matches_keywords( $query, $keywords ) {
     if ( preg_match( '/(?<![\p{L}\p{N}])' . preg_quote( $keyword, '/' ) . 's?(?![\p{L}\p{N}])/u', $query ) ) {
       return true;
     }
+
+    if ( $allow_partial && nm_search_query_is_close_to_keyword( $query, $keyword ) ) {
+      return true;
+    }
   }
 
   return false;
+}
+
+/**
+ * Whether every word of a query is close to some word of a keyword.
+ *
+ * @param string $query   Lowercased search query.
+ * @param string $keyword Lowercased keyword.
+ * @return bool
+ */
+function nm_search_query_is_close_to_keyword( $query, $keyword ) {
+  $query_words   = preg_split( '/[^\p{L}\p{N}]+/u', $query, -1, PREG_SPLIT_NO_EMPTY );
+  $keyword_words = preg_split( '/[^\p{L}\p{N}]+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY );
+
+  if ( empty( $query_words ) || empty( $keyword_words ) ) {
+    return false;
+  }
+
+  foreach ( $query_words as $query_word ) {
+    $close = false;
+
+    foreach ( $keyword_words as $keyword_word ) {
+      if ( nm_search_word_is_close( $query_word, $keyword_word ) ) {
+        $close = true;
+        break;
+      }
+    }
+
+    if ( ! $close ) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Whether a typed word is the same as a word in a name, or a likely
+ * misspelling of it.
+ *
+ * Counts single-letter insertions, deletions and substitutions (Levenshtein
+ * distance). Words shorter than NM_SEARCH_TYPO_MIN_LENGTH must match
+ * exactly; longer ones may be one letter off, and from
+ * NM_SEARCH_TYPO_TWO_EDITS_MIN_LENGTH two letters off.
+ *
+ * @param string $typed Lowercased typed word.
+ * @param string $word  Lowercased word from a name.
+ * @return bool
+ */
+function nm_search_word_is_close( $typed, $word ) {
+  if ( $typed === $word ) {
+    return true;
+  }
+
+  $length = mb_strlen( $typed );
+
+  if ( $length < NM_SEARCH_TYPO_MIN_LENGTH ) {
+    return false;
+  }
+
+  $allowed = $length >= NM_SEARCH_TYPO_TWO_EDITS_MIN_LENGTH ? 2 : 1;
+
+  // levenshtein() counts bytes; a quick length check skips most words.
+  if ( abs( $length - mb_strlen( $word ) ) > $allowed ) {
+    return false;
+  }
+
+  // One word inside the other is a different word, not a typo: "featured"
+  // is not a misspelling of "feature", nor "unsubscribe" of "subscribe".
+  if ( str_contains( $typed, $word ) || str_contains( $word, $typed ) ) {
+    return false;
+  }
+
+  return levenshtein( $typed, $word ) <= $allowed;
 }
 
 /**
@@ -178,20 +276,23 @@ function nm_search_destination_rank( $label, $query ) {
 }
 
 /**
- * Transient holding the category and newsletter candidates for search
- * destinations. Cleared by nm_flush_search_destination_candidates().
+ * Transient holding the candidates for search destinations. Cleared by
+ * nm_flush_search_destination_candidates(). Bump the version suffix whenever
+ * the candidates' sources or shape change, so a deploy does not keep serving
+ * a list cached by the previous code for up to a day.
  */
-const NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT = 'nm_search_destination_candidates';
+const NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT = 'nm_search_destination_candidates_v2';
 
 /**
  * Categories and newsletters that a search can suggest, before matching.
  *
- * Categories, newsletters and menu links. They are read on every first page
- * of search results, so they are cached and rebuilt when a category, its
- * post count, a newsletter, a page or a menu changes.
+ * Categories, newsletters, contributors and menu links. They are read on
+ * every first page of search results, so they are cached and rebuilt when a
+ * category, its post count, a newsletter, a contributor, a page or a menu
+ * changes.
  *
  * @return array[] Each with 'label', 'url', 'type'
- *                 (category|newsletter|destination), 'object_id',
+ *                 (category|newsletter|contributor|destination), 'object_id',
  *                 'description' and 'slug'.
  */
 function nm_get_search_destination_candidates() {
@@ -246,6 +347,25 @@ function nm_get_search_destination_candidates() {
       'object_id'   => $newsletter->ID,
       'description' => wp_strip_all_tags( get_the_excerpt( $newsletter ) ),
       'slug'        => $newsletter->post_name,
+    );
+  }
+
+  $contributors = get_posts(
+    array(
+      'post_type'      => 'contributor',
+      'posts_per_page' => -1,
+      'no_found_rows'  => true,
+    )
+  );
+
+  foreach ( $contributors as $contributor ) {
+    $candidates[] = array(
+      'label'       => get_the_title( $contributor ),
+      'url'         => get_permalink( $contributor ),
+      'type'        => 'contributor',
+      'object_id'   => $contributor->ID,
+      'description' => wp_strip_all_tags( get_the_excerpt( $contributor ) ),
+      'slug'        => $contributor->post_name,
     );
   }
 
@@ -313,6 +433,7 @@ add_action( 'created_category', 'nm_flush_search_destination_candidates' );
 add_action( 'edited_category', 'nm_flush_search_destination_candidates' );
 add_action( 'delete_category', 'nm_flush_search_destination_candidates' );
 add_action( 'save_post_newsletter', 'nm_flush_search_destination_candidates' );
+add_action( 'save_post_contributor', 'nm_flush_search_destination_candidates' );
 add_action( 'save_post_page', 'nm_flush_search_destination_candidates' );
 add_action( 'wp_update_nav_menu', 'nm_flush_search_destination_candidates' );
 add_action( 'wp_delete_nav_menu', 'nm_flush_search_destination_candidates' );
@@ -345,13 +466,13 @@ function nm_flush_search_destination_candidates_on_count( $tt_id, $taxonomy ) {
 add_action( 'edited_term_taxonomy', 'nm_flush_search_destination_candidates_on_count', 10, 2 );
 
 /**
- * Clear the cached candidates when a newsletter is deleted.
+ * Clear the cached candidates when a newsletter or contributor is deleted.
  *
  * @param int     $post_id Post ID.
  * @param WP_Post $post    Post being deleted.
  */
 function nm_flush_search_destination_candidates_on_delete( $post_id, $post ) {
-  if ( $post instanceof WP_Post && $post->post_type === 'newsletter' ) {
+  if ( $post instanceof WP_Post && in_array( $post->post_type, array( 'newsletter', 'contributor' ), true ) ) {
     nm_flush_search_destination_candidates();
   }
 }
@@ -360,14 +481,15 @@ add_action( 'deleted_post', 'nm_flush_search_destination_candidates_on_delete', 
 /**
  * Collect destinations matching a search query.
  *
- * Combines category archives, newsletters and keyword-matched site sections,
- * ranked closest match first and de-duplicated by where each link lands.
+ * Combines category archives, newsletters, contributors, menu links and
+ * keyword-matched site sections, ranked closest match first and
+ * de-duplicated by where each link lands.
  *
  * @since 4.12.0
  *
  * @param string $query Raw search query.
  * @return array[] Matches, each with 'label', 'url', 'type'
- *                 (category|newsletter|destination), 'object_id' and
+ *                 (category|newsletter|contributor|destination), 'object_id' and
  *                 'description'.
  */
 function nm_get_search_destination_matches( $query ) {
@@ -493,6 +615,17 @@ function nm_get_search_destination_image( $destination ) {
     }
   }
 
+  // Headshots are portrait: show them whole in the tile rather than crop to 16:9.
+  if ( $destination['type'] === 'contributor' ) {
+    $thumb_id = (int) get_post_thumbnail_id( $id );
+    if ( nm_search_destination_attachment_exists( $thumb_id ) ) {
+      return array(
+        'kind'          => 'logo',
+        'attachment_id' => $thumb_id,
+      );
+    }
+  }
+
   if ( $destination['type'] === 'newsletter' ) {
     $thumb_id = (int) get_post_thumbnail_id( $id );
     if ( nm_search_destination_attachment_exists( $thumb_id ) ) {
@@ -531,6 +664,10 @@ function nm_get_search_destination_tag( $destination ) {
 
   if ( $destination['type'] === 'newsletter' ) {
     return 'Newsletter';
+  }
+
+  if ( $destination['type'] === 'contributor' ) {
+    return 'Contributor';
   }
 
   return 'Section';

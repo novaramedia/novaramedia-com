@@ -131,6 +131,12 @@ key `_nm_category_logo` is unchanged, so no stored data moves.
   contains the keyword as whole words, or the keyword contains the query
   from the start of a word, or anywhere once the query is 5+ characters.
   A query that is only a filler word ("the") gets no partial matches.
+  Typo tolerance: every typed word within one letter of a word in the name
+  (5+ letters; two letters from 9), excluding words that contain each other
+  ("featured" is not a typo of "feature").
+- Contributors (CPT) are candidates, tagged "Contributor", headshot shown
+  whole in the logo tile. Tags are not candidates (8,000+).
+- "Contact" is a fixed destination pointing at /about/ (no contact page).
 - Every link in an assigned nav menu is a candidate too (label = menu item
   title, keywords from the same slug map), so anything reachable from the
   header or footer is findable. Category links are skipped (categories are

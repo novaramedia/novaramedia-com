@@ -26,6 +26,11 @@ final class FunctionsSearchTest extends TestCase {
       'start of a later word'        => array( 'cort', array( 'The Cortado' ) ),
       'name typed with filler word'  => array( 'the cort', array( 'The Cortado' ) ),
       'filler word as a whole name'  => array( 'the cortado', array( 'The Cortado' ) ),
+      'misspelt, letter added'       => array( 'cortardo', array( 'The Cortado' ) ),
+      'misspelt, letter swapped'     => array( 'corrado', array( 'The Cortado' ) ),
+      'misspelt, letter missing'     => array( 'novra live', array( 'Novara Live' ) ),
+      'misspelt name'                => array( 'aaron bastanni', array( 'Aaron Bastani' ) ),
+      'two letters off, long word'   => array( 'downstraem', array( 'Downstream' ) ),
       'name joined to a prefix'      => array( 'bastani', array( 'IMOBastani' ) ),
       'alias'                        => array( 'dyor', array( 'Do Your Own Research', 'dyor' ) ),
       'plural of the name'           => array( 'interviews', array( 'Interview' ) ),
@@ -49,6 +54,10 @@ final class FunctionsSearchTest extends TestCase {
       'subscribe inside unsubscribe' => array( 'unsubscribe', array( 'subscribe' ) ),
       'lone filler word'             => array( 'the', array( 'The Cortado', 'The Bastani Factor' ) ),
       'short query mid-word'         => array( 'port', array( 'Report', 'Support Us' ) ),
+      'short word one letter off'    => array( 'love', array( 'Novara Live' ) ),
+      'one misspelt word, one wrong' => array( 'novra gaza', array( 'Novara Live' ) ),
+      'longer real word'             => array( 'interviewer', array( 'Interview' ) ),
+      'filler word one letter off'   => array( 'tho', array( 'The Cortado' ) ),
     );
   }
 

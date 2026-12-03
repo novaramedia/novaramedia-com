@@ -74,11 +74,13 @@ test.describe('Search Results', () => {
   });
 
   test('escapes markup in the query', async ({ page }) => {
-    await gotoFresh(page, '/?s=%22%3E%3Cb%3Ex');
+    // No quotes: the edge firewall answers 403 to any search containing a
+    // quote, so a quote-based payload never reaches the theme.
+    await gotoFresh(page, '/?s=%3Cb%3Ex');
 
     await expect(
       page.getByTestId('search-results-form').locator('input[name="s"]')
-    ).toHaveValue('"><b>x');
+    ).toHaveValue('<b>x');
     await expect(page.getByTestId('main-content').locator('b')).toHaveCount(0);
   });
 
@@ -143,6 +145,24 @@ test.describe('Search Results', () => {
         `${CARDS}[data-destination-type="destination"] a[href$="/about/"]`
       )
     ).toHaveCount(1);
+  });
+
+  test('suggests a contributor by name', async ({ page }) => {
+    await gotoFresh(page, '/?s=aaron+bastani');
+
+    await expect(
+      page.locator(
+        `${CARDS}[data-destination-type="contributor"] a[href*="/contributor/"]`
+      )
+    ).toHaveCount(1);
+  });
+
+  test('suggests a show despite a misspelling', async ({ page }) => {
+    await gotoFresh(page, '/?s=cortardo');
+
+    await expect(page.locator(`${CARDS} a[href*="/the-cortado/"]`)).toHaveCount(
+      1
+    );
   });
 
   test('ignores a keyword inside a longer word', async ({ page }) => {

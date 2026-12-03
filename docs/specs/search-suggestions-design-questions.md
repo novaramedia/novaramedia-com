@@ -9,7 +9,9 @@ When someone searches the site, the results page now shows **Suggested**
 cards above the normal results. They point to shows (category archives),
 newsletters, every link in the site's header and footer menus (About,
 Support, How We Are Funded, focus series and so on) and a few fixed parts of
-the site (shop, events, jobs, newsletters, support). Before this, searching "The Cortado" returned articles that
+the site (shop, events, jobs, newsletters, support, contact), and
+contributors by name. Misspellings close to a name still match ("cortardo"
+finds The Cortado). Before this, searching "The Cortado" returned articles that
 mention it, never the show itself.
 
 The cards work, but they are a prototype and not ready to show readers. The
@@ -23,6 +25,25 @@ with Patrick first.
 The full technical spec is in
 [2026-10-01-search-suggestions-design.md](2026-10-01-search-suggestions-design.md);
 designers don't need it.
+
+## What people actually search for
+
+GA4 site search, three months to 3 December 2026, plus four days of server
+logs checked for bots:
+
+- **Topics** are the largest group: police, How We Win, Palestine Action,
+  BBC, AI, landlord, lockdown, Just Stop Oil.
+- **People's names** are next: Barry Malone, Aaron Bastani, Ash Sarkar,
+  Barnaby Raine, David Wearing, Naomi Klein and others. Only some of them
+  have a contributor page; many exist only as tags, and some as neither.
+  That gap is editorial, not a search change.
+- **Shows**: The Lockdown, Downstream, ACFM, Do Your Own Research, The
+  Cortado, Novara Live, TyskySour.
+- **The site itself**: contact, email, petition, podcasts.
+- **Misspellings** are mostly of names: cortardo, corrado, grace blakesley,
+  ukraien.
+
+Tags are not suggested: there are over 8,000 of them.
 
 ## Questions
 
@@ -39,7 +60,12 @@ red tile. The red tile also repeats the name that sits under the card.
   logo, and what should the rest look like?
 - Categories that are not products (News, Opinion, Analysis, Report) will
   never have a logo. Do they need a different treatment, or should they not
-  be suggested at all?
+  be suggested at all? **Flagged for change:** in real searches (see below)
+  these were the only wrong suggestions: "international youth strike"
+  suggested International, "interview with ken" suggested Interview twice.
+  Kept for now; likely to be dropped once the design pass settles.
+- Contributor cards show the contributor's headshot whole on the grey tile
+  (a 16:9 crop would cut off heads), tagged "Contributor". Is that right?
 - Is a photo (the share image) ever right here, or should cards always be
   logo or tile so they never read as a post?
 
