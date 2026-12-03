@@ -68,7 +68,7 @@ function nm_get_search_destinations() {
   return array(
     array(
       'label'    => 'Merch Shop',
-      'url'      => 'https://shop.novaramedia.com',
+      'url'      => NM_SHOP_URL,
       'keywords' => array( 'shop', 'merch', 'merchandise', 't-shirt', 'tshirt', 'tote', 'clothing' ),
     ),
     array(

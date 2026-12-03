@@ -12,7 +12,7 @@
  */
 function nm_get_external_redirects() {
   return array(
-    'shop' => 'https://shop.novaramedia.com',
+    'shop' => NM_SHOP_URL,
   );
 }
 
