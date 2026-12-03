@@ -116,6 +116,44 @@ final class FunctionsSearchTest extends TestCase {
     $this->assertSame( 'tile', nm_get_search_destination_image( $destination )['kind'] );
   }
 
+  public function test_menu_links_become_candidates_once_each_without_categories(): void {
+    $link = fn( $title, $url, $type = 'post_type', $object = 'page' ) => (object) array(
+      'title'  => $title,
+      'url'    => $url,
+      'type'   => $type,
+      'object' => $object,
+    );
+
+    Functions\when( 'get_nav_menu_locations' )->justReturn(
+      array(
+        'header-general' => 3,
+        'footer-general' => 4,
+        'footer-legal'   => 0,
+      )
+    );
+    Functions\when( 'wp_get_nav_menu_items' )->alias(
+      fn( $menu_id ) => array(
+        3 => array(
+          $link( 'About', 'https://example.com/about/' ),
+          $link( 'Novara Live', 'https://example.com/category/video/novara-live/', 'taxonomy', 'category' ),
+          $link( 'Breaking Britain', 'https://example.com/focus/breaking-britain/', 'taxonomy', 'focus' ),
+        ),
+        4 => array(
+          $link( 'About', 'https://example.com/about/' ),
+          $link( 'How We Are Funded', 'https://example.com/about/how-we-are-funded/' ),
+          $link( 'Jump', '#top', 'custom', 'custom' ),
+        ),
+      )[ $menu_id ] ?? false
+    );
+    Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
+    Functions\when( 'sanitize_title' )->alias( fn( $title ) => strtolower( str_replace( ' ', '-', $title ) ) );
+
+    $this->assertSame(
+      array( 'About', 'Breaking Britain', 'How We Are Funded' ),
+      array_column( nm_get_search_menu_candidates(), 'label' )
+    );
+  }
+
   private function category(): array {
     return array(
       'type'      => 'category',

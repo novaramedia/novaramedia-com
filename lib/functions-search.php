@@ -3,9 +3,10 @@
  * Site search: query scope and destinations.
  *
  * Destinations are places a search can point at that WP search itself never
- * returns: category archives (terms, not posts), newsletters, and fixed
- * sections of the site such as the shop or the events archive. They render
- * as "Suggested" cards above the post results on the search page via
+ * returns: category archives (terms, not posts), newsletters, every link in
+ * the site's menus, and fixed sections of the site such as the shop or the
+ * events archive. They render as "Suggested" cards above the post results
+ * on the search page via
  * partials/search-destinations.
  */
 
@@ -185,11 +186,13 @@ const NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT = 'nm_search_destination_candid
 /**
  * Categories and newsletters that a search can suggest, before matching.
  *
- * Both lists are read on every first page of search results, so they are
- * cached and rebuilt when a category, its post count or a newsletter changes.
+ * Categories, newsletters and menu links. They are read on every first page
+ * of search results, so they are cached and rebuilt when a category, its
+ * post count, a newsletter, a page or a menu changes.
  *
- * @return array[] Each with 'label', 'url', 'type' (category|newsletter),
- *                 'object_id', 'description' and 'slug'.
+ * @return array[] Each with 'label', 'url', 'type'
+ *                 (category|newsletter|destination), 'object_id',
+ *                 'description' and 'slug'.
  */
 function nm_get_search_destination_candidates() {
   $candidates = get_transient( NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT );
@@ -246,9 +249,58 @@ function nm_get_search_destination_candidates() {
     );
   }
 
+  $candidates = array_merge( $candidates, nm_get_search_menu_candidates() );
+
   set_transient( NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT, $candidates, DAY_IN_SECONDS );
 
   return $candidates;
+}
+
+/**
+ * Links from every assigned nav menu, so anything a reader can reach from
+ * the header or footer can also be found by searching its name: About,
+ * Support, How We Are Funded, focus series and so on.
+ *
+ * Category links are skipped because categories are already candidates,
+ * with their logos and descriptions. The same link in several menus is
+ * listed once.
+ *
+ * @return array[] Candidates shaped like nm_get_search_destination_candidates().
+ */
+function nm_get_search_menu_candidates() {
+  $candidates = array();
+
+  foreach ( array_unique( array_filter( get_nav_menu_locations() ) ) as $menu_id ) {
+    $items = wp_get_nav_menu_items( $menu_id );
+
+    if ( ! is_array( $items ) ) {
+      continue;
+    }
+
+    foreach ( $items as $item ) {
+      if ( $item->type === 'taxonomy' && $item->object === 'category' ) {
+        continue;
+      }
+
+      $label = trim( html_entity_decode( wp_strip_all_tags( $item->title ), ENT_QUOTES, 'UTF-8' ) );
+      $url   = (string) $item->url;
+
+      if ( $label === '' || $url === '' || str_starts_with( $url, '#' ) || isset( $candidates[ $url ] ) ) {
+        continue;
+      }
+
+      $candidates[ $url ] = array(
+        'label'       => $label,
+        'url'         => $url,
+        'type'        => 'destination',
+        'object_id'   => 0,
+        'description' => '',
+        'slug'        => sanitize_title( $label ),
+      );
+    }
+  }
+
+  return array_values( $candidates );
 }
 
 /**
@@ -261,6 +313,22 @@ add_action( 'created_category', 'nm_flush_search_destination_candidates' );
 add_action( 'edited_category', 'nm_flush_search_destination_candidates' );
 add_action( 'delete_category', 'nm_flush_search_destination_candidates' );
 add_action( 'save_post_newsletter', 'nm_flush_search_destination_candidates' );
+add_action( 'save_post_page', 'nm_flush_search_destination_candidates' );
+add_action( 'wp_update_nav_menu', 'nm_flush_search_destination_candidates' );
+add_action( 'wp_delete_nav_menu', 'nm_flush_search_destination_candidates' );
+
+/**
+ * Clear the cached candidates when menus are assigned to different
+ * locations. Locations live in the theme_mods_{theme} option.
+ *
+ * @param string $option Option name.
+ */
+function nm_flush_search_destination_candidates_on_theme_mods( $option ) {
+  if ( str_starts_with( $option, 'theme_mods_' ) ) {
+    nm_flush_search_destination_candidates();
+  }
+}
+add_action( 'updated_option', 'nm_flush_search_destination_candidates_on_theme_mods' );
 
 /**
  * Clear the cached candidates when a category's post count changes, so a

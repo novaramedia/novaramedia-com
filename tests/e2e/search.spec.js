@@ -134,6 +134,17 @@ test.describe('Search Results', () => {
     ).toHaveCount(1);
   });
 
+  test('suggests a page linked from the site menus', async ({ page }) => {
+    // About is in the header menu and its fallback, so it is always linked.
+    await gotoFresh(page, '/?s=about');
+
+    await expect(
+      page.locator(
+        `${CARDS}[data-destination-type="destination"] a[href$="/about/"]`
+      )
+    ).toHaveCount(1);
+  });
+
   test('ignores a keyword inside a longer word', async ({ page }) => {
     // "prevent" contains "event", "workshop" contains "shop"
     await gotoFresh(page, '/?s=prevent+workshop');

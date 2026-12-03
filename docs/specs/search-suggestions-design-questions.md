@@ -7,8 +7,9 @@
 
 When someone searches the site, the results page now shows **Suggested**
 cards above the normal results. They point to shows (category archives),
-newsletters and fixed parts of the site (shop, events, jobs, newsletters,
-support). Before this, searching "The Cortado" returned articles that
+newsletters, every link in the site's header and footer menus (About,
+Support, How We Are Funded, focus series and so on) and a few fixed parts of
+the site (shop, events, jobs, newsletters, support). Before this, searching "The Cortado" returned articles that
 mention it, never the show itself.
 
 The cards work, but they are a prototype and not ready to show readers. The
@@ -58,7 +59,7 @@ too. Today:
 - A category shows its top-level category: "Video", "Audio" or "Articles".
   Do Your Own Research reads "Video".
 - A newsletter shows "Newsletter".
-- The shop, events, jobs, newsletters and support links show "Section".
+- Menu links and the shop, events, jobs, newsletters and support links show "Section".
 
 "Show" and "product" are deliberately not used: the site never says "show",
 and "product" is an internal word. Is "Section" the right word for the fixed

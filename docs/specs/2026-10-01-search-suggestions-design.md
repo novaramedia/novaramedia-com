@@ -131,8 +131,12 @@ key `_nm_category_logo` is unchanged, so no stored data moves.
   contains the keyword as whole words, or the keyword contains the query
   from the start of a word, or anywhere once the query is 5+ characters.
   A query that is only a filler word ("the") gets no partial matches.
-- The category and newsletter lists are cached in a transient, cleared when
-  a category, its post count or a newsletter changes.
+- Every link in an assigned nav menu is a candidate too (label = menu item
+  title, keywords from the same slug map), so anything reachable from the
+  header or footer is findable. Category links are skipped (categories are
+  already candidates); duplicates collapse by URL.
+- The category, newsletter and menu lists are cached in a transient, cleared when
+  a category, its post count, a newsletter, a page or a menu changes.
 - No admin field. Keyword changes are code-reviewed and versioned.
 
 ## Open design questions
