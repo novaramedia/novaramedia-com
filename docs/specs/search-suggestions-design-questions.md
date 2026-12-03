@@ -88,9 +88,11 @@ Up to six suggestions show above the results, in the same grid as post cards:
 three across on desktop, one per row on mobile. On a phone, six suggestions
 push the first actual result several screens down.
 
-Short or common queries fill all six slots with loose matches. "the" suggests
-every show whose name contains "the". Partial words also match, so a reader
-typing "nov" sees Novara Live.
+Partial words match from the start of a word, so a reader typing "nov" sees
+Novara Live and "cort" sees The Cortado. From five letters a partial match can
+sit anywhere in a name ("bastani" finds IMOBastani). A filler word on its own
+("the", "your") suggests nothing, so common queries no longer fill all six
+slots with loose matches, but a short query can still match several shows.
 
 - Is six right, or fewer, or fewer on mobile?
 - Should suggestions be smaller than post cards (a compact row or list)

@@ -30,3 +30,10 @@
 .search-destination-tile__name
   font-size: 2rem
   line-height: 1.1
+
+// Search results form (partials/search-results-form.php). type="search" for
+// the clear button and screen reader role; drop WebKit's native field look so
+// it matches .ui-input elsewhere.
+.search-results-form__input
+  -webkit-appearance: none
+  appearance: none

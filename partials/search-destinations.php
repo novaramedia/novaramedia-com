@@ -6,7 +6,7 @@
  * $args['destinations'] Matches from nm_get_search_destination_matches(),
  *                       computed once in index.php.
  *
- * @since 4.11.0
+ * @since 4.12.0
  */
 
 $destinations = $args['destinations'] ?? array();

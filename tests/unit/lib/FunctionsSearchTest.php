@@ -23,6 +23,9 @@ final class FunctionsSearchTest extends TestCase {
       'exact name'                   => array( 'novara live', array( 'Novara Live' ) ),
       'name inside a longer query'   => array( 'novara live gaza', array( 'Novara Live' ) ),
       'start of a name'              => array( 'nov', array( 'Novara Live' ) ),
+      'start of a later word'        => array( 'cort', array( 'The Cortado' ) ),
+      'name typed with filler word'  => array( 'the cort', array( 'The Cortado' ) ),
+      'filler word as a whole name'  => array( 'the cortado', array( 'The Cortado' ) ),
       'name joined to a prefix'      => array( 'bastani', array( 'IMOBastani' ) ),
       'alias'                        => array( 'dyor', array( 'Do Your Own Research', 'dyor' ) ),
       'plural of the name'           => array( 'interviews', array( 'Interview' ) ),
@@ -44,6 +47,8 @@ final class FunctionsSearchTest extends TestCase {
       'feature inside featured'      => array( 'featured', array( 'Feature' ) ),
       'report inside reporter'       => array( 'reporter', array( 'Report' ) ),
       'subscribe inside unsubscribe' => array( 'unsubscribe', array( 'subscribe' ) ),
+      'lone filler word'             => array( 'the', array( 'The Cortado', 'The Bastani Factor' ) ),
+      'short query mid-word'         => array( 'port', array( 'Report', 'Support Us' ) ),
     );
   }
 

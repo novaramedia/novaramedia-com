@@ -37,6 +37,19 @@ add_action( 'pre_get_posts', 'nm_search_include_cpts' );
 const NM_SEARCH_DESTINATIONS_MIN_LENGTH = 3;
 
 /**
+ * Query length from which a partial match may sit anywhere in a name, not
+ * only at the start of a word.
+ */
+const NM_SEARCH_PARTIAL_ANYWHERE_MIN_LENGTH = 5;
+
+/**
+ * Common words that are partial matches for many names ("the" is in The
+ * Cortado, The Bastani Factor, ...). A query made of only one of these
+ * gets no partial matches.
+ */
+const NM_SEARCH_FILLER_WORDS = array( 'the', 'and', 'for', 'with', 'from', 'your', 'our', 'own', 'you' );
+
+/**
  * Maximum number of destinations shown as Suggested above search results.
  */
 const NM_SEARCH_DESTINATIONS_LIMIT = 6;
@@ -47,7 +60,7 @@ const NM_SEARCH_DESTINATIONS_LIMIT = 6;
  * Each entry is an array with 'label', 'url' and 'keywords'. Matching rules
  * are in nm_search_query_matches_keywords().
  *
- * @since 4.11.0
+ * @since 4.12.0
  *
  * @return array[] List of destinations.
  */
@@ -87,7 +100,7 @@ function nm_get_search_destinations() {
  * Short names and aliases a reader might type that are not in the name.
  * Add new aliases here.
  *
- * @since 4.11.0
+ * @since 4.12.0
  *
  * @return array<string, string[]> Slug => keywords.
  */
@@ -105,20 +118,32 @@ function nm_get_search_destination_keywords() {
  *   "novara live gaza" matches "Novara Live", "interviews" matches
  *   "Interview". A keyword inside a longer word does not count, so
  *   "prevent" does not match "event" and "workshop" does not match "shop".
- * - The keyword contains the query anywhere, for a reader still typing a
- *   name or typing part of one: "nov" matches "Novara Live", "bastani"
- *   matches "IMOBastani".
+ * - The keyword contains the query, for a reader still typing a name or
+ *   typing part of one. The query must start a word in the keyword ("nov"
+ *   matches "Novara Live", "cort" matches "The Cortado") or be at least
+ *   NM_SEARCH_PARTIAL_ANYWHERE_MIN_LENGTH characters long ("bastani"
+ *   matches "IMOBastani", "port" does not match "Report"). A query that is
+ *   only a filler word ("the", "your") never matches this way, so it does
+ *   not suggest every name that contains it.
  *
  * @param string   $query    Lowercased search query.
  * @param string[] $keywords Keywords.
  * @return bool
  */
 function nm_search_query_matches_keywords( $query, $keywords ) {
+  $allow_partial = ! in_array( $query, NM_SEARCH_FILLER_WORDS, true );
+
   foreach ( $keywords as $keyword ) {
     $keyword = mb_strtolower( $keyword );
 
-    if ( str_contains( $keyword, $query ) ) {
-      return true;
+    if ( $allow_partial && str_contains( $keyword, $query ) ) {
+      if ( mb_strlen( $query ) >= NM_SEARCH_PARTIAL_ANYWHERE_MIN_LENGTH ) {
+        return true;
+      }
+
+      if ( preg_match( '/(?<![\p{L}\p{N}])' . preg_quote( $query, '/' ) . '/u', $keyword ) ) {
+        return true;
+      }
     }
 
     // Letters and digits on either side mean the keyword sits inside another word.
@@ -152,12 +177,125 @@ function nm_search_destination_rank( $label, $query ) {
 }
 
 /**
+ * Transient holding the category and newsletter candidates for search
+ * destinations. Cleared by nm_flush_search_destination_candidates().
+ */
+const NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT = 'nm_search_destination_candidates';
+
+/**
+ * Categories and newsletters that a search can suggest, before matching.
+ *
+ * Both lists are read on every first page of search results, so they are
+ * cached and rebuilt when a category, its post count or a newsletter changes.
+ *
+ * @return array[] Each with 'label', 'url', 'type' (category|newsletter),
+ *                 'object_id', 'description' and 'slug'.
+ */
+function nm_get_search_destination_candidates() {
+  $candidates = get_transient( NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT );
+
+  if ( is_array( $candidates ) ) {
+    return $candidates;
+  }
+
+  $candidates = array();
+
+  $terms = get_terms(
+    array(
+      'taxonomy'   => 'category',
+      'hide_empty' => true,
+      'exclude'    => array( (int) get_option( 'default_category' ) ),
+    )
+  );
+
+  if ( ! is_wp_error( $terms ) ) {
+    foreach ( $terms as $term ) {
+      $url = get_term_link( $term );
+
+      if ( is_wp_error( $url ) ) {
+        continue;
+      }
+
+      $candidates[] = array(
+        'label'       => $term->name,
+        'url'         => $url,
+        'type'        => 'category',
+        'object_id'   => $term->term_id,
+        'description' => wp_strip_all_tags( $term->description ),
+        'slug'        => $term->slug,
+      );
+    }
+  }
+
+  $newsletters = get_posts(
+    array(
+      'post_type'      => 'newsletter',
+      'posts_per_page' => -1,
+      'no_found_rows'  => true,
+    )
+  );
+
+  foreach ( $newsletters as $newsletter ) {
+    $candidates[] = array(
+      'label'       => get_the_title( $newsletter ),
+      'url'         => get_permalink( $newsletter ),
+      'type'        => 'newsletter',
+      'object_id'   => $newsletter->ID,
+      'description' => wp_strip_all_tags( get_the_excerpt( $newsletter ) ),
+      'slug'        => $newsletter->post_name,
+    );
+  }
+
+  set_transient( NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT, $candidates, DAY_IN_SECONDS );
+
+  return $candidates;
+}
+
+/**
+ * Clear the cached search destination candidates.
+ */
+function nm_flush_search_destination_candidates() {
+  delete_transient( NM_SEARCH_DESTINATION_CANDIDATES_TRANSIENT );
+}
+add_action( 'created_category', 'nm_flush_search_destination_candidates' );
+add_action( 'edited_category', 'nm_flush_search_destination_candidates' );
+add_action( 'delete_category', 'nm_flush_search_destination_candidates' );
+add_action( 'save_post_newsletter', 'nm_flush_search_destination_candidates' );
+
+/**
+ * Clear the cached candidates when a category's post count changes, so a
+ * category is suggested once it has posts and dropped once it has none.
+ *
+ * @param int    $tt_id    Term taxonomy ID.
+ * @param string $taxonomy Taxonomy slug.
+ */
+function nm_flush_search_destination_candidates_on_count( $tt_id, $taxonomy ) {
+  if ( $taxonomy === 'category' ) {
+    nm_flush_search_destination_candidates();
+  }
+}
+add_action( 'edited_term_taxonomy', 'nm_flush_search_destination_candidates_on_count', 10, 2 );
+
+/**
+ * Clear the cached candidates when a newsletter is deleted.
+ *
+ * @param int     $post_id Post ID.
+ * @param WP_Post $post    Post being deleted.
+ */
+function nm_flush_search_destination_candidates_on_delete( $post_id, $post ) {
+  if ( $post instanceof WP_Post && $post->post_type === 'newsletter' ) {
+    nm_flush_search_destination_candidates();
+  }
+}
+add_action( 'deleted_post', 'nm_flush_search_destination_candidates_on_delete', 10, 2 );
+
+/**
  * Collect destinations matching a search query.
  *
  * Combines category archives, newsletters and keyword-matched site sections,
  * ranked closest match first and de-duplicated by where each link lands.
  *
- * @since 4.11.0
+ * @since 4.12.0
  *
  * @param string $query Raw search query.
  * @return array[] Matches, each with 'label', 'url', 'type'
@@ -175,62 +313,20 @@ function nm_get_search_destination_matches( $query ) {
   $keywords = nm_get_search_destination_keywords();
 
   // Matched in PHP rather than with get_terms( 'search' ) so keywords work.
-  // The non-empty category list is small.
-  $terms = get_terms(
-    array(
-      'taxonomy'   => 'category',
-      'hide_empty' => true,
-      'exclude'    => array( (int) get_option( 'default_category' ) ),
-    )
-  );
+  foreach ( nm_get_search_destination_candidates() as $candidate ) {
+    $candidate_keywords = array_merge( array( $candidate['label'] ), $keywords[ $candidate['slug'] ] ?? array() );
 
-  if ( ! is_wp_error( $terms ) ) {
-    foreach ( $terms as $term ) {
-      $term_keywords = array_merge( array( $term->name ), $keywords[ $term->slug ] ?? array() );
-
-      if ( ! nm_search_query_matches_keywords( $query, $term_keywords ) ) {
-        continue;
-      }
-
-      $matches[] = array(
-        'label'       => $term->name,
-        'url'         => get_term_link( $term ),
-        'type'        => 'category',
-        'object_id'   => $term->term_id,
-        'description' => wp_strip_all_tags( $term->description ),
-      );
-    }
-  }
-
-  $newsletters = get_posts(
-    array(
-      'post_type'      => 'newsletter',
-      'posts_per_page' => -1,
-      'no_found_rows'  => true,
-    )
-  );
-
-  foreach ( $newsletters as $newsletter ) {
-    $label = get_the_title( $newsletter );
-
-    $newsletter_keywords = array_merge( array( $label ), $keywords[ $newsletter->post_name ] ?? array() );
-
-    if ( ! nm_search_query_matches_keywords( $query, $newsletter_keywords ) ) {
+    if ( ! nm_search_query_matches_keywords( $query, $candidate_keywords ) ) {
       continue;
     }
 
     // Newsletters often share a name with their category, so say which is which.
-    if ( ! str_contains( mb_strtolower( $label ), 'newsletter' ) ) {
-      $label .= ' newsletter';
+    if ( $candidate['type'] === 'newsletter' && ! str_contains( mb_strtolower( $candidate['label'] ), 'newsletter' ) ) {
+      $candidate['label'] .= ' newsletter';
     }
 
-    $matches[] = array(
-      'label'       => $label,
-      'url'         => get_permalink( $newsletter ),
-      'type'        => 'newsletter',
-      'object_id'   => $newsletter->ID,
-      'description' => wp_strip_all_tags( get_the_excerpt( $newsletter ) ),
-    );
+    unset( $candidate['slug'] );
+    $matches[] = $candidate;
   }
 
   foreach ( nm_get_search_destinations() as $destination ) {
@@ -303,7 +399,7 @@ function nm_search_destination_attachment_exists( $attachment_id ) {
  * newest post's thumbnail is deliberately not used: it reads as an advert
  * for that post, not as the destination.
  *
- * @since 4.11.0
+ * @since 4.12.0
  *
  * @param array $destination Destination match from nm_get_search_destination_matches().
  * @return array 'kind' (logo|image|tile) and 'attachment_id'.
@@ -352,7 +448,7 @@ function nm_get_search_destination_image( $destination ) {
  * vocabulary post cards use, so a reader knows what kind of archive they are
  * going to. A top-level category shows its own name.
  *
- * @since 4.11.0
+ * @since 4.12.0
  *
  * @param array $destination Destination match from nm_get_search_destination_matches().
  * @return string

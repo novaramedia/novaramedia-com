@@ -6,7 +6,7 @@
  * $args['destination']       Match from nm_get_search_destination_matches().
  * $args['grid-item-classes'] Grid classes for the card.
  *
- * @since 4.11.0
+ * @since 4.12.0
  */
 
 if ( empty( $args['destination'] ) || empty( $args['grid-item-classes'] ) ) {

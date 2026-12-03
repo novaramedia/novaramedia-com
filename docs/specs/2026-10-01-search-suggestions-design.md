@@ -3,7 +3,7 @@
 **Date:** 2026-10-01
 **Branch:** `feature/search-destinations`
 **Status:** Prototype built (PR #632). Waiting on a design pass: see
-[search-suggestions-design-questions.md](search-suggestions-design-questions.md). Release target v4.11.0.
+[search-suggestions-design-questions.md](search-suggestions-design-questions.md). Release target v4.12.0.
 **Builds on:** the earlier "Jump to" destinations prototype on this branch
 
 ## Problem
@@ -127,8 +127,12 @@ key `_nm_category_logo` is unchanged, so no stored data moves.
   Seeded with `do-your-own-research` => `dyor`; further aliases are added by
   release.
 - Categories and newsletters match on name **or** any keyword, using the same
-  matching rules as fixed sections (query contains keyword, or keyword
-  contains query; minimum query length 3).
+  matching rules as fixed sections (minimum query length 3): the query
+  contains the keyword as whole words, or the keyword contains the query
+  from the start of a word, or anywhere once the query is 5+ characters.
+  A query that is only a filler word ("the") gets no partial matches.
+- The category and newsletter lists are cached in a transient, cleared when
+  a category, its post count or a newsletter changes.
 - No admin field. Keyword changes are code-reviewed and versioned.
 
 ## Open design questions
