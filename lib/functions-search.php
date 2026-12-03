@@ -147,12 +147,18 @@ function nm_get_search_destination_keywords() {
  * - Every typed word is close to a word in the keyword, for a reader who
  *   misspells a name: "cortardo" and "corrado" match "The Cortado",
  *   "novra live" matches "Novara Live". See nm_search_word_is_close().
+ *   For people's names pass $typo_needs_exact_word: a misspelling then only
+ *   counts beside a correctly spelt word of the name, so "ash sakar" matches
+ *   "Ash Sarkar" but "trump" alone does not match "James Crump".
  *
- * @param string   $query    Lowercased search query.
- * @param string[] $keywords Keywords.
+ * @param string   $query                 Lowercased search query.
+ * @param string[] $keywords              Keywords.
+ * @param bool     $typo_needs_exact_word Optional. Whether a misspelt match
+ *                                        needs another word spelt exactly.
+ *                                        Default false.
  * @return bool
  */
-function nm_search_query_matches_keywords( $query, $keywords ) {
+function nm_search_query_matches_keywords( $query, $keywords, $typo_needs_exact_word = false ) {
   $allow_partial = ! in_array( $query, NM_SEARCH_FILLER_WORDS, true );
 
   foreach ( $keywords as $keyword ) {
@@ -173,7 +179,7 @@ function nm_search_query_matches_keywords( $query, $keywords ) {
       return true;
     }
 
-    if ( $allow_partial && nm_search_query_is_close_to_keyword( $query, $keyword ) ) {
+    if ( $allow_partial && nm_search_query_is_close_to_keyword( $query, $keyword, $typo_needs_exact_word ) ) {
       return true;
     }
   }
@@ -184,17 +190,25 @@ function nm_search_query_matches_keywords( $query, $keywords ) {
 /**
  * Whether every word of a query is close to some word of a keyword.
  *
- * @param string $query   Lowercased search query.
- * @param string $keyword Lowercased keyword.
+ * Common words are often one letter off a surname ("trump" and "Crump",
+ * "green" and "Greer"), so for names a lone misspelt word is not enough.
+ *
+ * @param string $query            Lowercased search query.
+ * @param string $keyword          Lowercased keyword.
+ * @param bool   $needs_exact_word Optional. Whether at least one query word,
+ *                                 other than a filler word, must match a
+ *                                 keyword word exactly. Default false.
  * @return bool
  */
-function nm_search_query_is_close_to_keyword( $query, $keyword ) {
+function nm_search_query_is_close_to_keyword( $query, $keyword, $needs_exact_word = false ) {
   $query_words   = preg_split( '/[^\p{L}\p{N}]+/u', $query, -1, PREG_SPLIT_NO_EMPTY );
   $keyword_words = preg_split( '/[^\p{L}\p{N}]+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY );
 
   if ( empty( $query_words ) || empty( $keyword_words ) ) {
     return false;
   }
+
+  $has_exact_word = false;
 
   foreach ( $query_words as $query_word ) {
     $close = false;
@@ -209,9 +223,13 @@ function nm_search_query_is_close_to_keyword( $query, $keyword ) {
     if ( ! $close ) {
       return false;
     }
+
+    if ( in_array( $query_word, $keyword_words, true ) && ! in_array( $query_word, NM_SEARCH_FILLER_WORDS, true ) ) {
+      $has_exact_word = true;
+    }
   }
 
-  return true;
+  return $has_exact_word || ! $needs_exact_word;
 }
 
 /**
@@ -506,7 +524,8 @@ function nm_get_search_destination_matches( $query ) {
   foreach ( nm_get_search_destination_candidates() as $candidate ) {
     $candidate_keywords = array_merge( array( $candidate['label'] ), $keywords[ $candidate['slug'] ] ?? array() );
 
-    if ( ! nm_search_query_matches_keywords( $query, $candidate_keywords ) ) {
+    // Topic words are often one letter off a surname, so names need more.
+    if ( ! nm_search_query_matches_keywords( $query, $candidate_keywords, $candidate['type'] === 'contributor' ) ) {
       continue;
     }
 

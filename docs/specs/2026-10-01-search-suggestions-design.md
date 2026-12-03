@@ -134,7 +134,11 @@ key `_nm_category_logo` is unchanged, so no stored data moves.
   Typo tolerance: every typed word within one letter of a word in the name
   (5+ letters; two letters from 9), excluding words that contain each other
   ("featured" is not a typo of "feature").
-- Contributors (CPT) are candidates, tagged "Contributor", headshot shown
+- Contributors (CPT) are candidates. A misspelt word only matches a
+  contributor beside an exactly spelt, non-filler word of the name ("ash
+  sakar" yes, "trump" → James Crump no), because GA4 showed common topic
+  words one letter off surnames.
+- Contributors are tagged "Contributor", headshot shown
   whole in the logo tile. Tags are not candidates (8,000+).
 - "Contact" is a fixed destination pointing at /about/ (no contact page).
 - Every link in an assigned nav menu is a candidate too (label = menu item

@@ -28,20 +28,24 @@ designers don't need it.
 
 ## What people actually search for
 
-GA4 site search, three months to 3 December 2026, plus four days of server
-logs checked for bots:
+GA4 site search, twelve months to 2 December 2026. About a quarter of
+tracked searches were bots (bursts of one term, one country, one search per
+visitor) and are left out, which leaves about 2,000 real searches a month:
 
-- **Topics** are the largest group: police, How We Win, Palestine Action,
-  BBC, AI, landlord, lockdown, Just Stop Oil.
-- **People's names** are next: Barry Malone, Aaron Bastani, Ash Sarkar,
-  Barnaby Raine, David Wearing, Naomi Klein and others. Only some of them
-  have a contributor page; many exist only as tags, and some as neither.
-  That gap is editorial, not a search change.
-- **Shows**: The Lockdown, Downstream, ACFM, Do Your Own Research, The
-  Cortado, Novara Live, TyskySour.
-- **The site itself**: contact, email, petition, podcasts.
-- **Misspellings** are mostly of names: cortardo, corrado, grace blakesley,
-  ukraien.
+- **Topics** are nearly three quarters: Iran, AI, Israel, Palantir, Epstein,
+  Ukraine, Palestine Action. They follow the news.
+- **People's names** are next. The most searched (Jason Arday, Andy Burnham,
+  Naomi Klein, Zack Polanski) exist only as tags; contributors such as Ash
+  Sarkar, Aaron Bastani and Paul Holden are about one search in twenty.
+  The gap is editorial, not a search change.
+- **The site itself**: survey, contact, jobs, podcast, email, newsletter.
+- **Shows**: The Cortado, Downstream, Novara Live, ACFM, If I Speak, Do Your
+  Own Research.
+- **Misspellings** are mostly of names: ash sakar, dalia gebriel, jeremy
+  corbin, and The Cortado as corrado or cortada. A misspelt person's name is
+  only suggested beside a correctly spelt word of it ("ash sakar"), because
+  common words are often one letter off a surname: "trump" would otherwise
+  suggest James Crump.
 
 Tags are not suggested: there are over 8,000 of them.
 
@@ -60,8 +64,8 @@ red tile. The red tile also repeats the name that sits under the card.
   logo, and what should the rest look like?
 - Categories that are not products (News, Opinion, Analysis, Report) will
   never have a logo. Do they need a different treatment, or should they not
-  be suggested at all? **Flagged for change:** in real searches (see below)
-  these were the only wrong suggestions: "international youth strike"
+  be suggested at all? **Flagged for change:** in real searches (see above)
+  these were the main wrong suggestions: "international youth strike"
   suggested International, "interview with ken" suggested Interview twice.
   Kept for now; likely to be dropped once the design pass settles.
 - Contributor cards show the contributor's headshot whole on the grey tile

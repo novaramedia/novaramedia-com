@@ -61,6 +61,33 @@ final class FunctionsSearchTest extends TestCase {
     );
   }
 
+  /**
+   * Queries checked against a person's name, as [ lowercased query, name, expected ].
+   *
+   * Real searches from GA4: topic words one letter off a surname must not
+   * suggest the person; a misspelt name next to a correct word must.
+   */
+  public static function name_queries(): array {
+    return array(
+      'misspelt surname, first name right' => array( 'ash sakar', 'Ash Sarkar', true ),
+      'misspelt first name, surname right' => array( 'jeremy corbin', 'Jeremy Corbyn', true ),
+      'misspelt surname, doubled letter'   => array( 'aaron bastanni', 'Aaron Bastani', true ),
+      'whole surname'                      => array( 'bastani', 'Aaron Bastani', true ),
+      'start of a name'                    => array( 'rivk', 'Rivkah Brown', true ),
+      'topic one letter off a surname'     => array( 'trump', 'James Crump', false ),
+      'colour one letter off a surname'    => array( 'green', 'Ian Greer', false ),
+      'place one letter off a surname'     => array( 'london', 'Aurelien Mondon', false ),
+      'country one letter off a name'      => array( 'sudan', 'Susan Abulhawa', false ),
+      'every word misspelt'                => array( 'jermy corbin', 'Jeremy Corbyn', false ),
+      'filler word is not a correct word'  => array( 'the trump', 'The James Crump', false ),
+    );
+  }
+
+  #[DataProvider( 'name_queries' )]
+  public function test_misspelt_name_needs_a_correctly_spelt_word( string $query, string $name, bool $expected ): void {
+    $this->assertSame( $expected, nm_search_query_matches_keywords( $query, array( $name ), true ) );
+  }
+
   #[DataProvider( 'matching_queries' )]
   public function test_query_matches_a_whole_keyword_or_part_of_one( string $query, array $keywords ): void {
     $this->assertTrue( nm_search_query_matches_keywords( $query, $keywords ) );
