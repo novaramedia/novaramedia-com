@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Newsletter sign-up forms post to the sign-up service's new rate-limited address (`/api/newsletter-signup`). Someone who hits the limit, or whose request doesn't get through, sees "Couldn't send. If you've tried a few times, wait a few minutes and try again" instead of "General error"
+- The front-page options form for the top bar's links is titled "Links Bar" in wp-admin instead of "Products Bar", so it matches its option keys and the name the code and docs use for it
 
 ### Fixed
 

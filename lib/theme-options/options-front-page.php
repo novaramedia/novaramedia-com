@@ -730,7 +730,7 @@ function nm_register_front_page_options_metabox() {
     $secondary_options = new_cmb2_box(
         array(
             'id'           => 'nm_secondary_options_page',
-            'title'        => 'Products Bar',
+            'title'        => 'Links Bar',
             'object_types' => array( 'options-page' ),
             'option_key'   => 'nm_front_page_links_bar_options',
             'parent_slug'  => 'nm_front_page_options',
