@@ -12,6 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'NM_DATE_FORMAT_LONG', 'j F Y' );
 
 /**
+ * Merch shop URL. External site: novaramedia.com/shop redirects here
+ * (lib/functions-rewrites.php) and search suggests it
+ * (lib/functions-search.php). Change it here only.
+ */
+define( 'NM_SHOP_URL', 'https://shop.novaramedia.com' );
+
+/**
  * Enqueues the compiled main.js and main.css files with localized WordPress data.
  *
  * Registers and enqueues the theme's main JavaScript file with a global WP object
@@ -207,6 +214,7 @@ get_template_part( 'lib/functions-misc' );
 get_template_part( 'lib/functions-custom' );
 get_template_part( 'lib/functions-menu-fallbacks' );
 get_template_part( 'lib/functions-filters' );
+get_template_part( 'lib/functions-search' );
 get_template_part( 'lib/functions-hooks' );
 get_template_part( 'lib/functions-cache-purge' );
 get_template_part( 'lib/functions-utility' );
