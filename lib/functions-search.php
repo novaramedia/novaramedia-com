@@ -132,7 +132,7 @@ function nm_get_search_destination_keywords() {
 /**
  * Whether a query matches any keyword.
  *
- * Two ways to match:
+ * Three ways to match:
  * - The query contains the keyword as whole words, optionally plural:
  *   "novara live gaza" matches "Novara Live", "interviews" matches
  *   "Interview". A keyword inside a longer word does not count, so
@@ -147,29 +147,35 @@ function nm_get_search_destination_keywords() {
  * - Every typed word is close to a word in the keyword, for a reader who
  *   misspells a name: "cortardo" and "corrado" match "The Cortado",
  *   "novra live" matches "Novara Live". See nm_search_word_is_close().
- *   For people's names pass $typo_needs_exact_word: a misspelling then only
- *   counts beside a correctly spelt word of the name, so "ash sakar" matches
- *   "Ash Sarkar" but "trump" alone does not match "James Crump".
  *
- * @param string   $query                 Lowercased search query.
- * @param string[] $keywords              Keywords.
- * @param bool     $typo_needs_exact_word Optional. Whether a misspelt match
- *                                        needs another word spelt exactly.
- *                                        Default false.
+ * People's names ($is_name) are stricter, because common words are often
+ * part of a name or one letter off one. Part of a name only counts as whole
+ * words ("bastani" and "ash sarkar" match, "green" does not match "Tommy
+ * Greene"), and a misspelling only counts beside a correctly spelt word of
+ * the name ("ash sakar" matches "Ash Sarkar", "trump" does not match "James
+ * Crump").
+ *
+ * @param string   $query    Lowercased search query.
+ * @param string[] $keywords Keywords.
+ * @param bool     $is_name  Optional. Whether the keywords are a person's
+ *                           name. Default false.
  * @return bool
  */
-function nm_search_query_matches_keywords( $query, $keywords, $typo_needs_exact_word = false ) {
+function nm_search_query_matches_keywords( $query, $keywords, $is_name = false ) {
   $allow_partial = ! in_array( $query, NM_SEARCH_FILLER_WORDS, true );
 
   foreach ( $keywords as $keyword ) {
     $keyword = mb_strtolower( $keyword );
 
     if ( $allow_partial && str_contains( $keyword, $query ) ) {
-      if ( mb_strlen( $query ) >= NM_SEARCH_PARTIAL_ANYWHERE_MIN_LENGTH ) {
+      // A name must hold the query as whole words, so "green" skips "Greene".
+      $word_end = $is_name ? '(?![\p{L}\p{N}])' : '';
+
+      if ( ! $is_name && mb_strlen( $query ) >= NM_SEARCH_PARTIAL_ANYWHERE_MIN_LENGTH ) {
         return true;
       }
 
-      if ( preg_match( '/(?<![\p{L}\p{N}])' . preg_quote( $query, '/' ) . '/u', $keyword ) ) {
+      if ( preg_match( '/(?<![\p{L}\p{N}])' . preg_quote( $query, '/' ) . $word_end . '/u', $keyword ) ) {
         return true;
       }
     }
@@ -179,7 +185,7 @@ function nm_search_query_matches_keywords( $query, $keywords, $typo_needs_exact_
       return true;
     }
 
-    if ( $allow_partial && nm_search_query_is_close_to_keyword( $query, $keyword, $typo_needs_exact_word ) ) {
+    if ( $allow_partial && nm_search_query_is_close_to_keyword( $query, $keyword, $is_name ) ) {
       return true;
     }
   }
@@ -524,7 +530,7 @@ function nm_get_search_destination_matches( $query ) {
   foreach ( nm_get_search_destination_candidates() as $candidate ) {
     $candidate_keywords = array_merge( array( $candidate['label'] ), $keywords[ $candidate['slug'] ] ?? array() );
 
-    // Topic words are often one letter off a surname, so names need more.
+    // Topic words are often part of a surname or one letter off one.
     if ( ! nm_search_query_matches_keywords( $query, $candidate_keywords, $candidate['type'] === 'contributor' ) ) {
       continue;
     }

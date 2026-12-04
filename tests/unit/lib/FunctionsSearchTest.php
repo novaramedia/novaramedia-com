@@ -73,7 +73,10 @@ final class FunctionsSearchTest extends TestCase {
       'misspelt first name, surname right' => array( 'jeremy corbin', 'Jeremy Corbyn', true ),
       'misspelt surname, doubled letter'   => array( 'aaron bastanni', 'Aaron Bastani', true ),
       'whole surname'                      => array( 'bastani', 'Aaron Bastani', true ),
-      'start of a name'                    => array( 'rivk', 'Rivkah Brown', true ),
+      'first name alone'                   => array( 'ash', 'Ash Sarkar', true ),
+      'name inside a longer query'         => array( 'ash sarkar brexit', 'Ash Sarkar', true ),
+      'start of a name, half typed'        => array( 'sark', 'Ash Sarkar', false ),
+      'topic is the start of a surname'    => array( 'green', 'Tommy Greene', false ),
       'topic one letter off a surname'     => array( 'trump', 'James Crump', false ),
       'colour one letter off a surname'    => array( 'green', 'Ian Greer', false ),
       'place one letter off a surname'     => array( 'london', 'Aurelien Mondon', false ),
@@ -84,7 +87,7 @@ final class FunctionsSearchTest extends TestCase {
   }
 
   #[DataProvider( 'name_queries' )]
-  public function test_misspelt_name_needs_a_correctly_spelt_word( string $query, string $name, bool $expected ): void {
+  public function test_name_matches_whole_words_and_anchored_misspellings( string $query, string $name, bool $expected ): void {
     $this->assertSame( $expected, nm_search_query_matches_keywords( $query, array( $name ), true ) );
   }
 

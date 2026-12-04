@@ -42,10 +42,11 @@ visitor) and are left out, which leaves about 2,000 real searches a month:
 - **Shows**: The Cortado, Downstream, Novara Live, ACFM, If I Speak, Do Your
   Own Research.
 - **Misspellings** are mostly of names: ash sakar, dalia gebriel, jeremy
-  corbin, and The Cortado as corrado or cortada. A misspelt person's name is
-  only suggested beside a correctly spelt word of it ("ash sakar"), because
-  common words are often one letter off a surname: "trump" would otherwise
-  suggest James Crump.
+  corbin, and The Cortado as corrado or cortada. People's names are matched
+  strictly, because common words are often part of a surname or one letter
+  off one: a name needs whole words ("bastani", not "green" for Tommy
+  Greene), and a misspelling needs a correctly spelt word beside it ("ash
+  sakar", not "trump" for James Crump).
 
 Tags are not suggested: there are over 8,000 of them.
 
