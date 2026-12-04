@@ -19,6 +19,22 @@ for each.
 
 ---
 
+## Next release (If I Speak front-page block)
+
+### 1. Set the If I Speak front-page blurb
+**Admin > Products > If I Speak → Front page blurb.** The front-page block shows this
+field; blank falls back to the category's longer description, which makes the box much
+taller than designed. Launch copy:
+
+```html
+A podcast from Moya Lothian-McLean and Ash Sarkar where the personal meets the political.
+```
+
+Leave the category's Formatted description as it is — the archive hero still uses it.
+Saving the options page clears the page caches.
+
+---
+
 ## v4.11.0
 
 ### 1. Confirm a front page layout is saved — BEFORE deploying

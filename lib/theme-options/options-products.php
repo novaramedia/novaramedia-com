@@ -140,6 +140,39 @@ function nm_register_products_options_metabox() {
       'type' => 'text',
     )
   );
+
+  $iis_options = new_cmb2_box(
+    array(
+      'id'           => 'nm_products_if_i_speak_options',
+      'title'        => 'If I Speak',
+      'object_types' => array( 'options-page' ),
+      'option_key'   => 'nm_products_if_i_speak_options',
+      'parent_slug'  => 'nm_products_options',
+      'capability'   => 'edit_posts',
+    )
+  );
+
+  $iis_category      = get_category_by_slug( 'if-i-speak' );
+  $iis_category_link = $iis_category ? get_edit_term_link( $iis_category->term_id, 'category' ) : '';
+
+  $iis_options->add_field(
+    array(
+      'name' => 'If I Speak',
+      'desc' => 'Settings only this product needs. Everything a category holds for any show (description, formatted description, podcast and YouTube links, logo, Open Graph image) stays on the category.'
+        . ( $iis_category_link ? ' <a href="' . esc_url( $iis_category_link ) . '">Edit the If I Speak category →</a>' : '' ),
+      'id'   => 'iis_intro',
+      'type' => 'title',
+    )
+  );
+
+  $iis_options->add_field(
+    array(
+      'name' => 'Front page blurb',
+      'desc' => 'Short copy for the If I Speak block on the front page; the archive keeps the category\'s longer description. Wrap words in <strong> to bold them, <em> to italicise. Leave blank to use the category description.',
+      'id'   => 'front_page_blurb',
+      'type' => 'textarea_small',
+    )
+  );
 }
 add_action( 'cmb2_admin_init', 'nm_register_products_options_metabox' );
 

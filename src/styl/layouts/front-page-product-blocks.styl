@@ -144,3 +144,130 @@
 // inline signup block. No utility covers a descendant face switch.
 .front-page-cortado__copy strong
   font-family: var(--font-family-sans)
+
+// IF I SPEAK product block. Only properties with no utility equivalent live here; the
+// white box, grid and spacing are utility classes in the markup.
+
+// Wordmark is inlined; its currentColor fill comes from font-color-red on the span. Sized
+// by width, as on the archive — see docs/architecture/inline-svg.md.
+.front-page-if-i-speak__wordmark
+  svg
+    display: block
+    width: 100%
+    height: auto
+
+.front-page-if-i-speak__copy p
+  margin: 0
+
+// The cut-out sits on the box's bottom edge (--flush-bottom) whatever the text column's
+// height. No align-self utility exists.
+.front-page-if-i-speak__presenters
+  align-self: flex-end
+
+  img
+    width: 100%
+    height: auto
+
+// The episode list takes the row's height from the other two columns rather than adding
+// its own: a zero flex-basis keeps the list's content out of the row's height
+// calculation, and the scroller fills what is left under the heading.
+.front-page-if-i-speak__episodes
+  display: flex
+  flex-direction: column
+
+.front-page-if-i-speak__scroller
+  flex: 1 1 0
+  min-height: 0
+
+  // The library fades to black (Novara Live); this box is white.
+  .ux-scroller__fade-top
+    background-image: linear-gradient(0deg, rgba(255, 255, 255, 0), var(--color-white-soft))
+
+  .ux-scroller__fade-bottom
+    height: 7rem
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--color-white-soft))
+
+// Below the widest desktop the follow buttons wrap onto two rows, so the text column is
+// taller than the cut-out at its column's width and the presenters sit low in the box with
+// white space above their heads. Here the cut-out is sized by the box's height instead:
+// the picture fills the column top to bottom and the image takes that full height, centred,
+// spilling past the column's sides where it is wider (the asset's edges are transparent).
+// The column no longer adds height of its own, so the text column sets the box.
+@media screen and (min-width: ($breakpoint-l + 1)) and (max-width: $breakpoint-xl)
+  .front-page-if-i-speak__presenters
+    align-self: stretch
+    position: relative
+
+    picture
+      position: absolute
+      top: 0
+      bottom: 0
+      left: 50%
+      transform: translateX(-50%)
+      pointer-events: none
+
+    img
+      width: auto
+      max-width: none
+      height: 100%
+
+// Between the stacked and desktop layouts the three columns narrow to a third each and
+// the cut-out shrinks to its column, so the text column sets a tall box with a small photo
+// at its foot. A smaller wordmark and smaller buttons keep the text column short, and the
+// cut-out spills a little past its column's sides (the asset's edges are transparent) so
+// it fills more of the box's height. pointer-events lets clicks through the overhang to
+// the columns either side.
+@media screen and (min-width: ($breakpoint-s + 1)) and (max-width: $breakpoint-l)
+  .front-page-if-i-speak__wordmark svg
+    max-width: 60%
+
+  // At full size the buttons already wrap Apple Podcasts / Spotify + RSS; smaller here they
+  // would go Apple Podcasts + Spotify / RSS. Making the first button block-level (at its own
+  // width) keeps the long label on its own row so the two short ones pair beneath it.
+  .front-page-if-i-speak .podcast-follow-links > :first-child
+    display: flex
+    width: max-content
+
+  .front-page-if-i-speak__presenters picture
+    display: block
+    pointer-events: none
+
+  .front-page-if-i-speak__presenters img
+    width: 125%
+    max-width: none
+    margin-left: -12.5%
+
+@media screen and (max-width: $breakpoint-s)
+  // On phones the full-width wordmark and photo dominate the box, so both are capped by
+  // width (keeping their aspect ratios) and centred. Set by eye; the archive hero
+  // (if-i-speak-archive.styl) uses the same caps so the two match.
+  .front-page-if-i-speak__wordmark svg
+    max-width: 220px
+    margin: 0 auto
+
+  // Stacked, the photo is cut off by a rule rather than the box edge. The rule is on the
+  // picture, which spans the column inside its gutters, so it stays full width when the
+  // photo is capped.
+  .front-page-if-i-speak__presenters picture
+    display: block
+    border-bottom: 1px solid var(--color-gray-light)
+
+  .front-page-if-i-speak__presenters img
+    max-width: 250px
+    margin: 0 auto
+
+  // Stacked, the list is three episodes at natural height: no scroller, no fades.
+  .front-page-if-i-speak__scroller
+    flex: none
+
+    .ux-scroller__fade-top, .ux-scroller__fade-bottom
+      display: none
+
+    .ux-scroller__inner
+      height: auto
+
+      > :nth-child(n+4)
+        display: none
+
+      > :nth-child(3)
+        margin-bottom: 0
