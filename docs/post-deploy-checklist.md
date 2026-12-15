@@ -19,6 +19,19 @@ for each.
 
 ---
 
+## Next release
+
+### 1. Deactivate the Title Tool plugin — straight after deploying
+The theme now handles headline style. If the `novaramedia-title-tool` plugin stays active it keeps rewriting the title as editors type, and undoes their corrections.
+
+```bash
+wp plugin deactivate novaramedia-title-tool
+```
+
+Verify without saving: open an existing post in the classic editor. The **Headline style** box appears in the sidebar, and changing the case of a word in the title updates the box but leaves the title alone. Leave the page without updating.
+
+---
+
 ## v4.11.0
 
 ### 1. Confirm a front page layout is saved — BEFORE deploying
