@@ -30,6 +30,28 @@ wp plugin deactivate novaramedia-title-tool
 
 Verify without saving: open an existing post in the classic editor. The **Headline style** box appears in the sidebar, and changing the case of a word in the title updates the box but leaves the title alone. Leave the page without updating.
 
+If the box is missing, the theme script isn't loading: run `wp plugin activate novaramedia-title-tool` and stop here until that is fixed.
+
+### 2. Delete the Title Tool plugin — once step 1 is verified
+Left installed, it could be reactivated by mistake and start rewriting titles again. It stores nothing in the database and is not linked in WP Pusher, so nothing is left behind and nothing reinstalls it.
+
+```bash
+wp plugin delete novaramedia-title-tool
+wp plugin is-installed novaramedia-title-tool; echo $?   # expect 1
+```
+
+Do the same on staging and in local installs.
+
+If the theme is later rolled back to v4.11.0, headlines get no automatic styling until the plugin is put back from its GitHub repo.
+
+### 3. Retire the Title Tool repo — after deleting the plugin
+Close [novaramedia-title-tool#1](https://github.com/novaramedia/novaramedia-title-tool/pull/1) unmerged, then archive the repo. Archive it, don't delete it: it is the only copy if the plugin is needed for a rollback.
+
+```bash
+gh pr close 1 -R novaramedia/novaramedia-title-tool --comment "Replaced by headline style in the novaramedia-com theme."
+gh repo archive novaramedia/novaramedia-title-tool
+```
+
 ---
 
 ## v4.11.0
