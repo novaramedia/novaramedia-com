@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Headline style in the classic editor, replacing the `novaramedia-title-tool` plugin: a new headline is put into house style once, when it is first entered. After that a Headline style box flags a headline that doesn't match, shows the suggested version and has a button to apply it. Rules come from the shared `nm-title-style` package
 - Unit tests for JavaScript helpers (`npm run test:js`), run in CI
 - Required post meta validation now covers the block editor (was classic editor only), including the Novara Live exemption (4.8.1) and required-alongside (4.10.0) rules, which now run from one shared rule set in both editors
 
