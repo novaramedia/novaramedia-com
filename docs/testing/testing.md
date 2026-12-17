@@ -35,7 +35,7 @@ tests/e2e/
     ├── fixtures.js             # test/expect with embed blocking + console-error collector
     ├── gotoFresh.js            # cache-busting navigation
     ├── findPostUrlFromArchive.js
-    ├── grantCookieConsent.js   # pre-sets the cookie-approval cookie
+    ├── grantCookieConsent.js   # pre-sets the cookie-choice cookie
     ├── checkImages.js
     ├── testResponsive.js
     └── verifyCriticalPageStructure.js
@@ -109,7 +109,7 @@ Header visible, main content attached, footer visible.
 
 ### `grantCookieConsent(context, baseURL)`
 
-Pre-sets the `cookie-approval` cookie that the cookie bar writes on Accept, scoped to `baseURL`. Call before the first navigation to load a page as a returning, consented visitor: gated embeds hydrate on load and the cookie bar stays hidden. `single-post-audio.spec.js` uses it so the SoundCloud player assertions see the player rather than the gate.
+Pre-sets the `cookie-choice` cookie that the cookie bar writes on Accept, scoped to `baseURL`. Call before the first navigation to load a page as a returning, consented visitor: gated embeds hydrate on load and the cookie bar stays hidden. `single-post-audio.spec.js` uses it so the SoundCloud player assertions see the player rather than the gate.
 
 ## Writing a spec
 
@@ -169,16 +169,18 @@ Guidelines:
 
 | State                    | Checks                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| New visitor              | placeholder and accept button render, embed markup stays in the inert `<template>`, no request to SoundCloud hosts, cookie bar visible          |
-| Accept on the gate       | player iframe appears, every placeholder on the page goes, `cookie-approval` cookie set, cookie bar hidden, SoundCloud request follows           |
+| New visitor              | placeholder with load and allow-all buttons renders, embed markup stays in the inert `<template>`, no request to SoundCloud hosts, cookie bar visible          |
+| Load on the gate         | that player loads, no choice is stored, the cookie bar stays |
+| Allow all on the gate    | every placeholder on the page goes, `cookie-choice=accepted`, cookie bar hidden, SoundCloud request follows |
 | Accept on the cookie bar | same hydration, driven from the bar                                                                                                              |
 | Returning visitor        | player iframe present with no placeholder, SoundCloud requested on load, cookie bar hidden                                                       |
+| Reject and settings      | `cookie-choice=rejected`, no `_ga` cookies, bar hidden after reload, reopened from the footer |
 | YouTube                  | video-post iframe on `youtube-nocookie.com` with no gate around it                                                                               |
 | RSS                      | category feed carries no gate markup                                                                                                             |
 
-Test ids: `embed-consent-gate`, `embed-consent-placeholder` and `embed-consent-accept` on the gate, `cookie-bar` and `cookie-bar-accept` on the bar. Several gates can share a page, so scope gate lookups (for example inside `audio-player`) rather than relying on strictness.
+Test ids: `embed-consent-gate`, `embed-consent-placeholder`, `embed-consent-load` and `embed-consent-allow-all` on the gate, `cookie-bar`, `cookie-bar-accept` and `cookie-bar-reject` on the bar, `cookie-settings` in the footer. Several gates can share a page, so scope gate lookups (for example inside `audio-player`) rather than relying on strictness.
 
-Two limits. The network assertion covers SoundCloud hosts only: posts can carry baked Twitter widget markup that bypasses the gate (a known gap tracked in PR #523), so a blanket third-party assertion would fail on content rather than on the gate. And "no placeholder flash" for returning visitors is not asserted: consent is client-side, so the placeholder is in the server HTML until the script runs, and the spec checks the settled state only.
+One limit: "no placeholder flash" for returning visitors is not asserted: consent is client-side, so the placeholder is in the server HTML until the script runs, and the spec checks the settled state only.
 
 ## CI
 

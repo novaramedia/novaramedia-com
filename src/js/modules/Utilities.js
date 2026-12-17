@@ -4,8 +4,6 @@ import $ from 'jquery';
 import { DateTime } from 'luxon';
 // possible https://www.npmjs.com/package/fromnow
 
-import Cookies from 'js-cookie';
-
 import selectText from '../functions/selectText.js';
 
 /**
@@ -14,7 +12,6 @@ import selectText from '../functions/selectText.js';
 export class Utilities {
   constructor() {
     this.displayTimeSince();
-    this.checkGDPRApproval();
   }
 
   /**
@@ -55,29 +52,6 @@ export class Utilities {
       let published = DateTime.fromISO(timestamp);
 
       $element.text(published.toRelative());
-    });
-  }
-
-  /**
-   * Checks anon cookie for privacy approval and renders approval box if not found
-   */
-  checkGDPRApproval() {
-    const approvalCookie =
-      Cookies.get('cookie-approval') === 'true' ? true : false;
-
-    if (!approvalCookie) {
-      const $bar = $('#obligation-bar');
-      $bar.show();
-
-      $('#obligation-accept').on('click', () => {
-        Cookies.set('cookie-approval', 'true', { expires: 365 });
-        $bar.hide();
-        document.dispatchEvent(new CustomEvent('cookie-consent-granted'));
-      });
-    }
-
-    document.addEventListener('cookie-consent-granted', () => {
-      $('#obligation-bar').hide();
     });
   }
 }

@@ -2,13 +2,16 @@
 $copy = IGV_get_option( '_igv_privacy_notice' );
 
 if ( empty( $copy ) ) {
-  $copy = 'We are always working to improve this website for our users. To do this we use data provided by the cookies and external scripts.';
+  $copy = sprintf(
+    '<strong>Please can we use cookies?</strong> They help us see which of our work people find and support, and let us show posts and audio from sites like SoundCloud and X. If you reject, we still count visits without cookies. <a href="%s">Privacy policy</a>',
+    esc_url( site_url( 'privacy-policy/' ) )
+  );
 }
 ?>
-<div id="obligation-bar" data-testid="cookie-bar">
+<div id="cookie-notice" class="cookie-notice background-black" role="region" aria-label="Cookie choice" data-testid="cookie-bar" hidden>
   <div class="container pt-2 pb-2">
     <div class="grid-row">
-      <div class="grid-item is-xxl-18 font-color-white font-size-8 text-links-underlined">
+      <div class="grid-item is-s-24 is-xxl-18 font-color-white font-size-8 text-links-underlined">
         <p class="text-wrap-balance">
           <?php
           echo wp_kses(
@@ -27,8 +30,9 @@ if ( empty( $copy ) ) {
           ?>
         </p>
       </div>
-      <div class="grid-item is-xxl-6 text-align-right">
-        <a id="obligation-accept" class="obligation-button ui-button ui-button--white ui-button--small" data-testid="cookie-bar-accept">Accept</a>
+      <div class="grid-item is-s-24 is-xxl-6 cookie-notice__actions">
+        <button type="button" class="cookie-notice__reject ui-button ui-button--white ui-button--small" data-testid="cookie-bar-reject">Reject</button>
+        <button type="button" class="cookie-notice__accept ui-button ui-button--white ui-button--small" data-testid="cookie-bar-accept">Accept</button>
       </div>
     </div>
   </div>

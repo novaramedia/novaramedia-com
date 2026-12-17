@@ -338,23 +338,30 @@ Interpret:
 
 ---
 
-## vNext (unreleased) — embed consent gate (PR #523)
+## vNext (unreleased) — cookie consent (PR #523)
 
-### 1. Verify block editor embed previews are NOT consent-gated
-**Admin > edit any post with an embed block (or add a SoundCloud/Twitter URL embed block to a draft).**
-The editor preview should show the normal embed, not the "content is blocked" placeholder.
-Why: the gate relies on an `is_admin()` guard in `nm_embed_oembed_html()`; editor
-previews also arrive via the REST oEmbed proxy, which wasn't exercisable in local
-smoke tests (2026-07-08 — DevKinsta container couldn't fetch YouTube/Twitter oEmbed).
-A gated preview means the guard isn't covering the editor's fetch path — front-end
-is unaffected, but editors would see placeholders while writing.
+Publish the matching privacy policy on the same day.
 
-### 2. Front-end consent smoke (2 min, incognito)
-Open an audio post in a private window: placeholder shown, no soundcloud.com
-requests in the Network tab → accept → player loads. Reload: player immediate.
-Why: consent checking is client-side only (Kinsta page cache doesn't vary on the
-consent cookie) — a stale cached page from before the deploy can serve embeds
-without gate markup until the cache is purged.
+### 1. Replace the saved cookie notice text
+**Admin > theme options > Cookies/Privacy notice.** Saved text overrides the new default in code. Clear the
+field to use the default, or paste the agreed copy. It must mention analytics and embeds, because Accept covers both.
+
+### 2. Purge the page caches
+Purge Kinsta and Cloudflare. Pages cached before the deploy have no consent default, so they still set
+analytics cookies on load.
+
+### 3. Remove the YouTube video trigger in Tag Manager
+It loads YouTube's script and sets YouTube cookies whatever the visitor chose.
+
+### 4. Check in a private window
+- Before choosing: no `_ga` or YouTube cookies, and Google requests carry `gcs=G100`.
+- Reject, then reload: the same, and the notice stays hidden.
+- Footer > Cookie settings > Accept: `_ga` cookies appear and embeds load.
+- An audio post and an older post with X posts: nothing loads from SoundCloud or X until a button is pressed.
+
+### 5. Verify block editor embed previews are not gated
+**Admin > edit any post with an embed block.** The preview should show the normal embed. The gate relies on an
+`is_admin()` guard, and editor previews also arrive through the REST oEmbed proxy, which local tests could not exercise.
 
 ---
 

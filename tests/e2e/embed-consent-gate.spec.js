@@ -3,10 +3,9 @@
  *
  * The theme wraps third-party embeds (SoundCloud, Vimeo, X and other oEmbeds;
  * YouTube is exempt) in a consent gate: the real embed markup sits inside an
- * inert <template> and a placeholder with an accept button is shown until the
- * visitor accepts cookies. Consent is the `cookie-approval` cookie shared with
- * the cookie bar, so accepting on either control hydrates every gate on the
- * page. See nm_consent_gate_wrap() in lib/functions-filters.php and
+ * inert <template> behind a placeholder. The placeholder can load that embed
+ * alone, or allow all cookies, which is the same as Accept on the cookie bar and
+ * hydrates every gate on the page. The choice is the `cookie-choice` cookie. See nm_consent_gate_wrap() in lib/functions-filters.php and
  * src/js/modules/EmbedConsent.js.
  *
  * Audio posts are the fixed target: their SoundCloud player is always gated
@@ -30,12 +29,7 @@ const gotoFresh = require('./helpers/gotoFresh');
 const grantCookieConsent = require('./helpers/grantCookieConsent');
 const testResponsive = require('./helpers/testResponsive');
 
-/**
- * Only SoundCloud hosts are asserted on. Posts can carry baked Twitter widget
- * markup that bypasses the gate (a known gap tracked in PR #523), so a blanket
- * "no third-party requests" assertion would fail on content rather than on the
- * gate under test.
- */
+// The audio post's player is the fixed target, so only its hosts are asserted on.
 const SOUNDCLOUD_HOSTS = ['soundcloud.com', 'sndcdn.com'];
 
 const isSoundCloudRequest = (request) => {
@@ -73,7 +67,7 @@ const audioGate = (page) =>
   page.getByTestId('audio-player').getByTestId('embed-consent-gate');
 
 const consentCookie = async (context) =>
-  (await context.cookies()).find((cookie) => cookie.name === 'cookie-approval');
+  (await context.cookies()).find((cookie) => cookie.name === 'cookie-choice');
 
 test.describe('Embed Consent Gate', () => {
   let audioPostUrl;
@@ -102,7 +96,8 @@ test.describe('Embed Consent Gate', () => {
       await expect(gate).toBeVisible();
       await expect(placeholder).toBeVisible();
       await expect(placeholder).toContainText('SoundCloud');
-      await expect(gate.getByTestId('embed-consent-accept')).toBeVisible();
+      await expect(gate.getByTestId('embed-consent-load')).toBeVisible();
+      await expect(gate.getByTestId('embed-consent-allow-all')).toBeVisible();
 
       // The embed markup is parked in an inert template, not in the live DOM,
       // so AudioPlayers.js has no placeholder to turn into an iframe.
@@ -119,7 +114,7 @@ test.describe('Embed Consent Gate', () => {
       // has run and any leaked player would already have set its iframe src.
       await expect(page.getByTestId('cookie-bar')).toBeVisible();
       await expect(
-        audioGate(page).getByTestId('embed-consent-accept')
+        audioGate(page).getByTestId('embed-consent-load')
       ).toBeVisible();
 
       expect(soundcloudRequests).toEqual([]);
@@ -130,7 +125,41 @@ test.describe('Embed Consent Gate', () => {
       await expect(page.getByTestId('cookie-bar-accept')).toBeVisible();
     });
 
-    test('should load the player, set the cookie and hide the cookie bar when accepting on the gate', async ({
+    test('should load one player without storing a choice', async ({
+      page,
+      context,
+    }) => {
+      const gate = audioGate(page);
+
+      await gate.getByTestId('embed-consent-load').click();
+
+      await expect(gate.locator('iframe')).toHaveCount(1);
+      await expect(page.getByTestId('cookie-bar')).toBeVisible();
+      expect(await consentCookie(context)).toBeUndefined();
+    });
+
+    test('should store a rejection and reopen from the footer', async ({
+      page,
+      context,
+    }) => {
+      const bar = page.getByTestId('cookie-bar');
+
+      await page.getByTestId('cookie-bar-reject').click();
+      await expect(bar).toBeHidden();
+      expect((await consentCookie(context))?.value).toBe('rejected');
+
+      await page.reload();
+      await expect(audioGate(page)).toBeVisible();
+      await expect(bar).toBeHidden();
+      expect(
+        (await context.cookies()).filter(({ name }) => name.startsWith('_ga'))
+      ).toEqual([]);
+
+      await page.getByTestId('cookie-settings').click();
+      await expect(bar).toBeVisible();
+    });
+
+    test('should load the player, set the cookie and hide the cookie bar when allowing all on the gate', async ({
       page,
       context,
       soundcloudRequests,
@@ -139,7 +168,7 @@ test.describe('Embed Consent Gate', () => {
 
       await expect(page.getByTestId('cookie-bar')).toBeVisible();
 
-      await gate.getByTestId('embed-consent-accept').click();
+      await gate.getByTestId('embed-consent-allow-all').click();
 
       // Hydration swaps the template and placeholder for the embed markup,
       // which AudioPlayers.js then turns into the player iframe.
@@ -156,7 +185,7 @@ test.describe('Embed Consent Gate', () => {
 
       // Consent lands in the shared cookie and the cookie bar stands down.
       await expect(page.getByTestId('cookie-bar')).toBeHidden();
-      expect((await consentCookie(context))?.value).toBe('true');
+      expect((await consentCookie(context))?.value).toBe('accepted');
 
       // The player request only happens after consent.
       await expect.poll(() => soundcloudRequests.length).toBeGreaterThan(0);
@@ -177,13 +206,13 @@ test.describe('Embed Consent Gate', () => {
         0
       );
       await expect(page.getByTestId('cookie-bar')).toBeHidden();
-      expect((await consentCookie(context))?.value).toBe('true');
+      expect((await consentCookie(context))?.value).toBe('accepted');
     });
 
     test('should keep the gate usable across viewports', async ({ page }) => {
       await testResponsive(page, async () => {
         await expect(
-          audioGate(page).getByTestId('embed-consent-accept')
+          audioGate(page).getByTestId('embed-consent-load')
         ).toBeVisible();
       });
     });

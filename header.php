@@ -26,6 +26,7 @@
   <link rel="pingback" href="<?php bloginfo( 'pingback_url' ); ?>">
   <?php } ?>
   <?php
+    get_template_part( 'partials/header/cookie-consent' ); // Must come before wp_head(), which loads Tag Manager
     wp_head();
   ?>
 </head>

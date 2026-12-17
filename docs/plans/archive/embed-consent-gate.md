@@ -1,5 +1,7 @@
 # Cookie Consent Gating for Third-Party Embeds
 
+> Superseded. The gate was extended into full cookie consent in the same PR. See `docs/architecture/cookie-consent.md`.
+
 ## Context
 
 Third-party embeds (SoundCloud, Twitter/X, Vimeo, etc.) currently load without checking cookie consent, exposing users to tracking cookies before they've agreed. YouTube is already handled with `youtube-nocookie.com` and is exempt. The site has an existing cookie consent system (`cookie-approval` cookie + `#obligation-bar`) but it doesn't gate embed loading.

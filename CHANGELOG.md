@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Third-party embeds (SoundCloud, X, Vimeo and others) show a placeholder until the visitor accepts cookies. YouTube embeds are exempt and use the no-cookie domain
+- Cookie notice has Reject as well as Accept, and a "Cookie settings" link in the footer reopens it. The choice lasts six months and is shared with the donation site. Everyone is asked again once
+- Google Analytics sets no cookies unless the visitor accepts. Until then it receives cookieless signals
+- Third-party embeds (SoundCloud, X, Vimeo and others), including code pasted into older posts, show a button to load that embed or allow all cookies. X posts stay readable as text. YouTube uses the no-cookie domain, and Flourish and Datawrapper charts load as before
 - Unit tests for JavaScript helpers (`npm run test:js`), run in CI
 - Required post meta validation now covers the block editor (was classic editor only), including the Novara Live exemption (4.8.1) and required-alongside (4.10.0) rules, which now run from one shared rule set in both editors
 

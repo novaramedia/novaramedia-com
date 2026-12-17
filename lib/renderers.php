@@ -828,5 +828,5 @@ function render_soundcloud_embed_iframe( $soundcloud_url, $size = 'full', $lazyl
   }
 
   $embed_html = ob_get_clean();
-  echo nm_consent_gate_wrap( $embed_html, 'SoundCloud' );
+  echo nm_consent_gate_wrap( $embed_html, 'SoundCloud', $size === 'mini' );
 }
