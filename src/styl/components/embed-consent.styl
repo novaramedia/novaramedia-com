@@ -1,0 +1,47 @@
+.embed-consent-gate
+  margin-top: 1rem
+  margin-bottom: 1rem
+
+.embed-consent-gate:focus
+  outline: none
+
+.embed-consent-gate__placeholder
+  background: var(--color-gray-light)
+  border: 1px solid var(--color-gray)
+  border-radius: var(--corner-radius)
+  color: var(--color-black-soft)
+  display: flex
+  flex-direction: column
+  align-items: center
+  justify-content: center
+  gap: 0.75rem
+  min-height: 100px
+  padding: 1.5rem
+  text-align: center
+
+.embed-consent-gate__quote
+  align-self: stretch
+  text-align: left
+
+// Nested under the gate so this outranks `.text-copy a` (blue) when the gate
+// sits inside post content, where blue on grey falls below AA contrast.
+.embed-consent-gate .embed-consent-gate__placeholder a,
+.embed-consent-gate__allow-all
+  color: var(--color-black-soft)
+  text-decoration: underline
+
+// One-line version for players too short to hold the full placeholder
+
+.embed-consent-gate--compact
+  margin-top: 0
+  margin-bottom: 0
+  .embed-consent-gate__placeholder
+    background: none
+    border: 0
+    flex-direction: row
+    flex-wrap: wrap
+    justify-content: flex-start
+    gap: 0.5rem
+    min-height: 0
+    padding: 0
+    text-align: left

@@ -9,11 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Cookie notice has Reject as well as Accept, and a "Cookie settings" link in the footer reopens it. The choice lasts six months and is shared with the donation site. Everyone is asked again once
+- Google Analytics sets no cookies unless the visitor accepts. Until then it receives cookieless signals
+- Third-party embeds (SoundCloud, X, Vimeo and others), including code pasted into older posts, show a button to load that embed or allow all cookies. X posts stay readable as text. YouTube uses the no-cookie domain, and Flourish and Datawrapper charts load as before
 - Unit tests for JavaScript helpers (`npm run test:js`), run in CI
 - Required post meta validation now covers the block editor (was classic editor only), including the Novara Live exemption (4.8.1) and required-alongside (4.10.0) rules, which now run from one shared rule set in both editors
 
 ### Changed
 
+- Cookie notice wording is set in the theme. The Cookies/Privacy notice field is gone from theme options
 - Newsletter sign-up forms post to the sign-up service's new rate-limited address (`/api/newsletter-signup`). Someone who hits the limit, or whose request doesn't get through, sees "Couldn't send. If you've tried a few times, wait a few minutes and try again" instead of "General error"
 - Code comments and docs call the front-page top-bar options form "Products Bar" instead of "Links Bar", matching the only title editors have seen in wp-admin; the unused, commented-out fundraising "Links Bar" form is removed
 

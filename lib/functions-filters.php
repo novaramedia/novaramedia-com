@@ -114,11 +114,125 @@ function nm_category_id_class( $classes ) {
 add_filter( 'body_class', 'nm_category_id_class' );
 
 /**
+ * Holds embed HTML back until the visitor loads it or accepts cookies.
+ *
+ * Returns the HTML untouched in feeds, so feed readers get working embeds, and
+ * while an excerpt is generated, so placeholder text stays out of it.
+ *
+ * @param string  $html       The embed HTML to gate.
+ * @param string  $platform   Human-readable platform name shown in the placeholder.
+ * @param boolean $compact    True for a single-line placeholder, for small players.
+ * @param string  $quote_html Text of the embedded post, shown while it is held back. Escaped by the caller.
+ * @return string Consent gate wrapper HTML, or raw $html where gating does not apply.
+ */
+function nm_consent_gate_wrap( $html, $platform, $compact = false, $quote_html = '' ) {
+  if ( is_feed() || doing_filter( 'get_the_excerpt' ) ) {
+    return $html;
+  }
+
+  // Embed HTML is placed inside <template> — an inert element whose content is
+  // browser-parsed but never rendered or executed until explicitly cloned by JS.
+  // Neutralise any </template sequences so adversarial oEmbed output cannot
+  // prematurely close the wrapper and execute without consent.
+  $html_safe = preg_replace( '/<\/\s*template\b/i', '&lt;/template', $html );
+  if ( $html_safe === null ) {
+    // PCRE failure (e.g. invalid UTF-8) — fail closed: placeholder without embed.
+    $html_safe = '';
+  }
+
+  $privacy_url  = get_privacy_policy_url();
+  $privacy_link = $privacy_url ? sprintf( ' <a href="%s">Privacy</a>', esc_url( $privacy_url ) ) : '';
+
+  // Single line: this runs before wpautop on classic-editor content, which would
+  // otherwise inject <br>/<p> around the newlines in the gate markup.
+  return sprintf(
+    '<div class="embed-consent-gate%1$s" data-testid="embed-consent-gate"><template class="embed-consent-gate__template">%2$s</template><div class="embed-consent-gate__placeholder" data-testid="embed-consent-placeholder">%3$s<button type="button" class="embed-consent-gate__load ui-button ui-button--black %4$s" data-testid="embed-consent-load">Load %5$s</button><div class="embed-consent-gate__note font-size-8">%5$s may set cookies. Or <button type="button" class="embed-consent-gate__allow-all ui-text-button" data-testid="embed-consent-allow-all">allow all cookies</button> to always show these.%6$s</div></div></div>',
+    $compact ? ' embed-consent-gate--compact' : '',
+    $html_safe,
+    $quote_html === '' ? '' : '<div class="embed-consent-gate__quote">' . $quote_html . '</div>',
+    $compact ? 'ui-button--slimline' : 'ui-button--small',
+    esc_html( $platform ),
+    $privacy_link
+  );
+}
+
+/**
+ * Maps embed HTML to a human-readable platform name.
+ *
+ * @param string $html Embed HTML.
+ * @return string Platform name, or 'third-party content' if unrecognised.
+ */
+function nm_detect_embed_platform( $html ) {
+  // x.com needs a host-boundary check: str_contains('x.com') also matches box.com,
+  // and a bare slash before x.com would match path segments like /x.com/ too.
+  // Match //x.com (bare domain after protocol) and .x.com (any subdomain like www/platform).
+  if ( preg_match( '/(\/\/|\.)x\.com/', $html ) ) {
+    return 'Twitter/X';
+  }
+
+  $platforms = array(
+    'soundcloud.com' => 'SoundCloud',
+    'twitter.com'    => 'Twitter/X',
+    'vimeo.com'      => 'Vimeo',
+    'spotify.com'    => 'Spotify',
+    'instagram.com'  => 'Instagram',
+    'facebook.com'   => 'Facebook',
+    'tiktok.com'     => 'TikTok',
+  );
+  foreach ( $platforms as $domain => $name ) {
+    if ( str_contains( $html, $domain ) ) {
+      return $name;
+    }
+  }
+  return 'third-party content';
+}
+
+/**
+ * Returns true if HTML contains an iframe or script tag.
+ * Used to avoid gating plain-text oEmbed responses (e.g. link cards).
+ *
+ * @param string $html Embed HTML.
+ * @return bool
+ */
+function nm_html_has_iframe_or_script( $html ) {
+  return str_contains( $html, '<iframe' ) || str_contains( $html, '<script' );
+}
+
+/**
+ * True when a URL's host is YouTube: youtube.com, any of its subdomains, or youtu.be.
+ *
+ * Host-parsed rather than substring-matched because the result decides whether
+ * the embed skips the consent gate: a URL that merely carries "youtube.com/" in
+ * its path or query (https://evil.example/youtube.com/item) must not qualify.
+ *
+ * @param string $url The URL that was embedded.
+ * @return bool
+ */
+function nm_is_youtube_url( $url ) {
+  $host = wp_parse_url( $url, PHP_URL_HOST );
+  if ( ! is_string( $host ) || $host === '' ) {
+    return false;
+  }
+  $host = strtolower( $host );
+
+  return $host === 'youtube.com'
+    || str_ends_with( $host, '.youtube.com' )
+    || $host === 'youtu.be'
+    || str_ends_with( $host, '.youtu.be' );
+}
+
+/**
  * Add wrapper classes to oEmbed elements and use privacy-enhanced YouTube embeds.
  *
  * YouTube oEmbed returns iframes with youtube.com/embed URLs regardless of whether
  * the original URL was youtube.com or youtu.be. The str_replace works for both
  * because it operates on the returned iframe HTML, not the original URL.
+ *
+ * Covers both classic-editor URLs and core/embed blocks: block embeds store a bare
+ * URL that WP_Embed::autoembed() (the_content priority 8, before do_blocks at 9)
+ * converts through this same filter, so no separate render_block gating is needed —
+ * a render_block wrap here would double-gate. Raw iframes pasted into core/html
+ * blocks bypass oEmbed entirely and are NOT gated (known gap, see PR #523).
  *
  * @param string $html    The oEmbed HTML.
  * @param string $url     The original URL that was embedded.
@@ -127,19 +241,175 @@ add_filter( 'body_class', 'nm_category_id_class' );
  * @return string Modified HTML with wrapper classes and privacy-enhanced URLs.
  */
 function nm_embed_oembed_html( $html, $url, $attr, $post_id ) {
-  if ( str_contains( $url, 'youtube.com/' ) || str_contains( $url, 'youtu.be/' ) ) {
+  if ( is_admin() ) {
+    return $html;
+  }
+
+  if ( nm_is_youtube_url( $url ) ) {
     // Replace youtube.com with youtube-nocookie.com in iframe src for reduced tracking
     $html = str_replace( 'youtube.com/embed', 'youtube-nocookie.com/embed', $html );
     return '<div class="oembed-element"><div class="ui-embed-container">' . $html . '</div></div>';
   }
 
   if ( str_contains( $url, 'vimeo.com/' ) ) {
-    return '<div class="oembed-element"><div class="ui-embed-container">' . $html . '</div></div>';
+    $wrapped = '<div class="oembed-element"><div class="ui-embed-container">' . $html . '</div></div>';
+    return nm_consent_gate_wrap( $wrapped, 'Vimeo' );
+  }
+
+  if ( nm_html_has_iframe_or_script( $html ) ) {
+    return nm_consent_gate_wrap( $html, nm_detect_embed_platform( $html ) );
   }
 
   return $html;
 }
 add_filter( 'embed_oembed_html', 'nm_embed_oembed_html', 99, 4 );
+
+/**
+ * True when a URL's host is one of the given domains or a subdomain of one.
+ *
+ * @param string   $url     Absolute or protocol-relative URL.
+ * @param string[] $domains Domains without a leading dot.
+ * @return bool
+ */
+function nm_url_host_matches( $url, $domains ) {
+  $host = wp_parse_url( html_entity_decode( $url ), PHP_URL_HOST );
+  if ( ! is_string( $host ) || $host === '' ) {
+    return false;
+  }
+  $host = strtolower( $host );
+
+  foreach ( $domains as $domain ) {
+    if ( $host === $domain || str_ends_with( $host, '.' . $domain ) ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Gate third-party embeds pasted into content as HTML.
+ *
+ * URLs go through nm_embed_oembed_html(). Posts also hold embed code
+ * pasted directly: mostly X posts, plus Instagram, TikTok, SoundCloud and
+ * others. Runs before WP_Embed::autoembed() (priority 8) and wpautop (10), so it
+ * sees only pasted markup and its output is treated like any other gate.
+ *
+ * Left alone: our own hosts, and chart hosts measured to set no cookies.
+ * Pasted YouTube players switch to the no-cookie domain, as oEmbeds do.
+ *
+ * @param string $content Post content.
+ * @return string
+ */
+function nm_gate_pasted_embeds( $content ) {
+  if ( is_admin() || is_feed() || ! preg_match( '/<(?:iframe|script|blockquote)\b/i', $content ) ) {
+    return $content;
+  }
+
+  // Content rendered earlier can already hold gates. Skip what they contain.
+  $parts = preg_split( '/(<template\b.*?<\/template>)/is', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+  if ( $parts === false ) {
+    return $content;
+  }
+
+  foreach ( $parts as $index => $part ) {
+    if ( $index % 2 === 0 ) {
+      $gated = preg_replace_callback(
+        '/<blockquote\b[^>]*\bclass=["\'][^"\']*\b(?<type>twitter-tweet|twitter-video|instagram-media|tiktok-embed)\b[^>]*>(?<text>.*?)<\/blockquote>|<iframe\b[^>]*>.*?<\/iframe>|<script\b[^>]*\bsrc=[^>]*>.*?<\/script>/is',
+        'nm_gate_pasted_embed_match',
+        $part
+      );
+      $parts[ $index ] = $gated === null ? $part : $gated;
+    }
+  }
+
+  return implode( '', $parts );
+}
+add_filter( 'the_content', 'nm_gate_pasted_embeds', 7 );
+
+/**
+ * Replacement for one embed found by nm_gate_pasted_embeds().
+ *
+ * @param array $matches Regex match, with `type` and `text` set for social posts.
+ * @return string
+ */
+function nm_gate_pasted_embed_match( $matches ) {
+  $html = $matches[0];
+
+  $platforms = array(
+    'twitter-tweet'   => array( 'Twitter/X', 'https://platform.twitter.com/widgets.js' ),
+    'twitter-video'   => array( 'Twitter/X', 'https://platform.twitter.com/widgets.js' ),
+    'instagram-media' => array( 'Instagram', 'https://www.instagram.com/embed.js' ),
+    'tiktok-embed'    => array( 'TikTok', 'https://www.tiktok.com/embed.js' ),
+  );
+
+  if ( ! empty( $matches['type'] ) ) {
+    list( $platform, $script ) = $platforms[ strtolower( $matches['type'] ) ];
+
+    // Each gate carries its own script: pasted code often has one script for
+    // several posts, and each has to load alone.
+    $html .= '<script async src="' . $script . '"></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- held in an inert template.
+
+    // Keep a quoted X post readable without loading X.
+    $quote = $platform === 'Twitter/X'
+      ? wp_kses(
+        $matches['text'],
+        array(
+          'a'  => array( 'href' => array() ),
+          'br' => array(),
+          'p'  => array(),
+        )
+      )
+      : '';
+
+    return nm_consent_gate_wrap( nm_collapse_newlines( $html ), $platform, false, nm_collapse_newlines( $quote ) );
+  }
+
+  if ( ! preg_match( '/\ssrc=["\']?([^"\'\s>]+)/i', $html, $src ) ) {
+    return $html;
+  }
+  $url = $src[1];
+
+  if ( nm_url_host_matches( $url, array( 'youtube.com' ) ) && stripos( $html, '<iframe' ) === 0 ) {
+    return preg_replace( '/(?:www\.)?youtube\.com\/embed/i', 'www.youtube-nocookie.com/embed', $html );
+  }
+
+  $ungated = array(
+    'youtube-nocookie.com',
+    // Charts: no cookies or storage when measured on 2026-12-17.
+    'flourish.studio',
+    'flo.uri.sh',
+    'datawrapper.dwcdn.net',
+    // Our own.
+    'novaramedia.com',
+    (string) wp_parse_url( home_url(), PHP_URL_HOST ),
+  );
+
+  if ( ! wp_parse_url( $url, PHP_URL_HOST ) || nm_url_host_matches( $url, $ungated ) ) {
+    return $html;
+  }
+
+  // The scripts of social posts are added to each post's own gate above.
+  if ( stripos( $html, '<script' ) === 0 ) {
+    foreach ( $platforms as $platform ) {
+      if ( wp_parse_url( $url, PHP_URL_HOST ) === wp_parse_url( $platform[1], PHP_URL_HOST ) ) {
+        return '';
+      }
+    }
+  }
+
+  return nm_consent_gate_wrap( nm_collapse_newlines( $html ), nm_detect_embed_platform( $url ) );
+}
+
+/**
+ * Put HTML on one line, so wpautop adds no <p> or <br> inside it.
+ *
+ * @param string $html
+ * @return string
+ */
+function nm_collapse_newlines( $html ) {
+  return trim( preg_replace( '/\s*[\r\n]+\s*/', ' ', $html ) );
+}
 
 /**
  * Modify image attributes to enable lazy loading via lazysizes library.
