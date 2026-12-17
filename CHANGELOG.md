@@ -10,14 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Third-party embeds (SoundCloud, X, Vimeo and others) show a placeholder until the visitor accepts cookies. YouTube embeds are exempt and use the no-cookie domain
+- Unit tests for JavaScript helpers (`npm run test:js`), run in CI
+- Required post meta validation now covers the block editor (was classic editor only), including the Novara Live exemption (4.8.1) and required-alongside (4.10.0) rules, which now run from one shared rule set in both editors
 
 ### Changed
 
 - Newsletter sign-up forms post to the sign-up service's new rate-limited address (`/api/newsletter-signup`). Someone who hits the limit, or whose request doesn't get through, sees "Couldn't send. If you've tried a few times, wait a few minutes and try again" instead of "General error"
+- Code comments and docs call the front-page top-bar options form "Products Bar" instead of "Links Bar", matching the only title editors have seen in wp-admin; the unused, commented-out fundraising "Links Bar" form is removed
 
 ### Fixed
 
 - Episode titles and thumbnails in the front-page Do Your Own Research block link to their own episode
+- Word limit on options fields no longer counts leading whitespace or standalone punctuation as words
 
 ## [4.11.0] - 2026-11-23
 

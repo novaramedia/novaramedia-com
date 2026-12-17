@@ -1,0 +1,47 @@
+# JavaScript unit tests
+#
+# Runs the node:test suites that sit beside the code they cover
+# (src/**/*.test.js) with Node's built-in test runner. No browser, no
+# WordPress and no secrets: these cover pure logic only. Dependencies are
+# installed because some helpers import from node_modules (lodash).
+
+name: JavaScript unit tests
+
+on:
+  pull_request:
+    paths:
+      - 'src/**/*.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/js-unit.yml'
+  push:
+    branches:
+      - development
+    paths:
+      - 'src/**/*.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/js-unit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  node-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run JavaScript unit tests
+        run: npm run test:js

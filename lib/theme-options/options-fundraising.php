@@ -380,20 +380,6 @@ function nm_register_fundraising_options_metabox() {
         )
     );
     /**
-     * Registers secondary options page, and set main item as parent.
-     */
-
-    /*
-    $secondary_options = new_cmb2_box( array(
-      'id'           => 'nm_secondary_options_page',
-      'title'        => 'Links Bar',
-      'object_types' => array( 'options-page' ),
-      'option_key'   => 'nm_fundraising_links_bar_options',
-      'parent_slug'  => 'nm_fundraising_options',
-      'capability'      => 'edit_posts',
-    ) );
-  */
-    /**
      * Registers tertiary options page, and set main item as parent.
      */
 

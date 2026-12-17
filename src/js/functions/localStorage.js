@@ -20,8 +20,9 @@ export function getLocalStorageItem(key) {
 
     const data = JSON.parse(stored);
 
-    // If data has an expiresAt property, check if it's expired
-    if ('expiresAt' in data) {
+    // If data has an expiresAt property, check if it's expired. Stored
+    // primitives (a number, string or boolean) have no properties to check.
+    if (data !== null && typeof data === 'object' && 'expiresAt' in data) {
       const now = Date.now();
       if (now > data.expiresAt) {
         // Expired - remove and return null
