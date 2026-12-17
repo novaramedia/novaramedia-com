@@ -8,6 +8,7 @@ One choice, Accept or Reject, covers Google Analytics and third-party embeds. It
 - Read and write it only through `src/js/functions/cookieChoice.js`. Writing also updates Google tags and dispatches `cookie-choice-made`.
 - Pages are cached for everyone (`page-cache.md`), so never read the cookie in PHP.
 - `cookie-approval` belonged to the old accept-only notice. It is deleted on every page load, so everyone is asked again.
+- The notice wording is in `partials/bottom-bar/cookie-notice.php`, so it only changes with a release. Keep it in step with the privacy policy.
 
 ## Google Analytics
 

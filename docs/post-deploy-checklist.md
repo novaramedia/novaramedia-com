@@ -342,24 +342,20 @@ Interpret:
 
 Publish the matching privacy policy on the same day.
 
-### 1. Replace the saved cookie notice text
-**Admin > theme options > Cookies/Privacy notice.** Saved text overrides the new default in code. Clear the
-field to use the default, or paste the agreed copy. It must mention analytics and embeds, because Accept covers both.
-
-### 2. Purge the page caches
+### 1. Purge the page caches
 Purge Kinsta and Cloudflare. Pages cached before the deploy have no consent default, so they still set
 analytics cookies on load.
 
-### 3. Remove the YouTube video trigger in Tag Manager
+### 2. Remove the YouTube video trigger in Tag Manager
 It loads YouTube's script and sets YouTube cookies whatever the visitor chose.
 
-### 4. Check in a private window
+### 3. Check in a private window
 - Before choosing: no `_ga` or YouTube cookies, and Google requests carry `gcs=G100`.
 - Reject, then reload: the same, and the notice stays hidden.
 - Footer > Cookie settings > Accept: `_ga` cookies appear and embeds load.
 - An audio post and an older post with X posts: nothing loads from SoundCloud or X until a button is pressed.
 
-### 5. Verify block editor embed previews are not gated
+### 4. Verify block editor embed previews are not gated
 **Admin > edit any post with an embed block.** The preview should show the normal embed. The gate relies on an
 `is_admin()` guard, and editor previews also arrive through the REST oEmbed proxy, which local tests could not exercise.
 
