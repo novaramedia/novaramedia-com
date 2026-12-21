@@ -92,8 +92,8 @@ if ( ! empty( $args['copy-classes'] ) ) {
 // Optional Playwright hook for a caller that needs to target its own signup.
 $testid = ! empty( $args['testid'] ) ? $args['testid'] : false;
 
-// Which form a signup came from, sent to the signup service as `nm_form`. The page path is sent separately, so templates using this partial share one slug unless they pass their own.
-$placement = ! empty( $args['placement'] ) ? $args['placement'] : 'signup-section';
+// Which form a signup came from, sent to the signup service as `nm_form`. Every caller should pass its own placement: the `newsletter-signup` fallback appearing in reports means a template needs a name.
+$placement = ! empty( $args['placement'] ) ? $args['placement'] : 'newsletter-signup';
 ?>
 <div class="email-signup mt-4 mb-4"<?php echo $testid ? ' data-testid="' . esc_attr( $testid ) . '"' : ''; ?>>
   <div class="container">
