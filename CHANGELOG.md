@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.12.0] - 2026-12-29
+
 ### Added
 
 - Unit tests for JavaScript helpers (`npm run test:js`), run in CI
