@@ -16,8 +16,11 @@ over SSH + git; production should work the same way.
    `deploy-staging.yml` — SSH to the Kinsta production environment, fetch, and
    hard-reset the theme checkout to `origin/master` — triggered on push to
    `master` (i.e. when a release PR merges). Own concurrency group, separate from
-   `kinsta-staging`. Clear the Kinsta cache for the production environment
-   afterwards, as the staging workflow does.
+   `kinsta-staging`. Purge the Kinsta cache afterwards by running
+   [`wp kinsta cache purge`](https://kinsta.com/docs/wordpress-hosting/caching/site-caching/)
+   (a Kinsta MU plugin command) over the deploy's existing SSH connection. That
+   needs no Kinsta API key, so CI holds one less broad-access credential. Not yet
+   tried on our servers. The staging workflows have no equivalent step to copy.
 2. **Release notification follows the deploy.** `release-notification.yml`
    currently fires on the release PR merge and posts to the private digital team
    channel, which is right while it only reports a merge. Once the deploy runs
@@ -39,8 +42,8 @@ over SSH + git; production should work the same way.
 
 ## Open questions
 
-- Production SSH credentials and environment ID as repository secrets, or scoped
-  to a GitHub `production` environment with required reviewers.
+- Production SSH credentials as repository secrets, or scoped to a GitHub
+  `production` environment with required reviewers.
 - Whether the deploy should wait on the Playwright run for the release PR.
 - Rollback path: redeploy a previous tag/SHA via `workflow_dispatch` on the same
   workflow.

@@ -83,7 +83,7 @@ Import `test` and `expect` from here, not from `@playwright/test`. It adds:
 
 ### `gotoFresh(page, path)`
 
-Use instead of `page.goto`. Appends a unique `playwright_cache_bust` query string so Kinsta's full-page cache is bypassed even when the CI cache clear fails, and waits on `domcontentloaded`. Throws on a non-2xx response, as `cy.visit` did, so a broken deployment fails instead of skipping; pass `{ failOnStatusCode: false }` to visit an error page on purpose.
+Use instead of `page.goto`. Appends a unique `playwright_cache_bust` query string so Kinsta's full-page cache is bypassed if it is ever enabled on staging (it is off by default there, and CI does not clear it), and waits on `domcontentloaded`. Throws on a non-2xx response, as `cy.visit` did, so a broken deployment fails instead of skipping; pass `{ failOnStatusCode: false }` to visit an error page on purpose.
 
 ### `findPostUrlFromArchive(page, archiveUrl)`
 
@@ -167,7 +167,7 @@ Guidelines:
 Each run:
 
 1. Deploy the PR commit to Kinsta staging via SSH and `git checkout`
-2. Activate the theme with WP-CLI and clear the Kinsta cache (best-effort; `gotoFresh` covers a failed clear)
+2. Activate the theme with WP-CLI
 3. Verify staging responds and print the `data-testid` values found on the homepage
 4. `npm ci`, install Chromium, `npx playwright test` with `PLAYWRIGHT_BASE_URL` set from the `STAGING_URL` secret
 5. Upload `playwright-report/` and `test-results/` as an artifact on failure

@@ -12,8 +12,9 @@ const appendCacheBust = (url) => {
  * Navigate to a path, bypassing the Kinsta full-page cache.
  *
  * Kinsta skips the page cache when a query string is present, so appending a
- * unique one guarantees the test fetches freshly-deployed HTML even if the
- * API-based cache clear in CI fails or the environment IDs drift.
+ * unique one guarantees the test fetches freshly-deployed HTML. Page caching is
+ * off by default on staging and CI does not clear it, so this is what keeps
+ * tests fresh if it is ever switched on.
  *
  * Waits on `domcontentloaded` rather than full load so third-party embeds
  * never gate page readiness.
