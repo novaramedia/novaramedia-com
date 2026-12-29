@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The Kinsta cache-clear step is gone from the staging workflows because staging has no page cache to clear, so CI no longer needs a Kinsta API key
+
 ## [4.12.0] - 2026-12-29
 
 ### Added

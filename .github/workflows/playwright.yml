@@ -3,10 +3,9 @@
 # This workflow:
 # 1. Deploys the PR branch to Kinsta staging via git pull over SSH
 # 2. Activates the theme via WP-CLI over SSH
-# 3. Clears Kinsta cache
-# 4. Verifies staging is accessible
-# 5. Runs Playwright tests against staging
-# 6. Resets staging back to development branch (cleanup)
+# 3. Verifies staging is accessible
+# 4. Runs Playwright tests against staging
+# 5. Resets staging back to development branch (cleanup)
 #
 # Dependabot PRs are skipped; dependabot-build.yml covers them. Draft PRs are
 # skipped until marked ready for review. A new push cancels the PR's previous
@@ -21,8 +20,6 @@
 #     setup, name it KINSTA_SSH_HOST and update the references below to match.
 # - KINSTA_SSH_PORT: SSH port (Kinsta uses non-standard ports)
 # - STAGING_URL: Full URL of staging site (e.g., https://stg-novaramediacom-staging.kinsta.cloud)
-# - KINSTA_API_KEY: Kinsta API key for cache clearing (optional but recommended)
-# - KINSTA_STAGING_ENV_ID: Kinsta staging environment ID (optional, for cache clearing)
 #
 # One-time server setup required — see docs/plans/archive/ci-speedup.md
 
@@ -178,47 +175,6 @@ jobs:
           KINSTA_SSH_PORT: ${{ secrets.KINSTA_SSH_PORT }}
           KINSTA_SSH_USER: ${{ secrets.KINSTA_SSH_USER }}
           KINSTA_SSH_HOST: ${{ secrets.KINSTA_SFTP_HOST }}
-
-      # Cache clear is best-effort - the gotoFresh() helper in
-      # tests/e2e/helpers/ appends a unique cache-bust query string to every
-      # navigation so tests always fetch fresh HTML even if this step fails.
-      # Warnings here are surfaced via ::warning:: annotations so issues are
-      # visible in the GitHub UI without blocking the workflow.
-      #
-      # Endpoint reference: https://api-docs.kinsta.com/api-reference/wordpress-site-tools/clear-site-cache
-      - name: Clear Kinsta cache
-        continue-on-error: true
-        run: |
-          if [ -z "$KINSTA_API_KEY" ] || [ -z "$KINSTA_STAGING_ENV_ID" ]; then
-            echo "::warning::Kinsta API secrets not configured - skipping cache clear (test cache-bust will handle freshness)"
-            exit 0
-          fi
-
-          echo "Clearing Kinsta cache..."
-          if ! response=$(curl -sS --connect-timeout 10 --max-time 30 -w "\n%{http_code}" -X POST \
-            "https://api.kinsta.com/v2/sites/tools/clear-cache" \
-            -H "Authorization: Bearer ${KINSTA_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d "{\"environment_id\": \"${KINSTA_STAGING_ENV_ID}\"}"); then
-            echo "::warning::Kinsta cache clear curl failed (network/DNS/timeout) - check KINSTA_API_KEY and endpoint reachability; test cache-bust will handle freshness"
-            exit 0
-          fi
-
-          http_code=$(echo "$response" | tail -n1)
-          body=$(echo "$response" | sed '$d')
-
-          echo "Cache clear response: $http_code"
-          echo "$body"
-
-          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
-            echo "::warning::Kinsta cache clear returned HTTP $http_code - check KINSTA_STAGING_ENV_ID and KINSTA_API_KEY secrets / endpoint path"
-            exit 0
-          fi
-
-          sleep 10
-        env:
-          KINSTA_API_KEY: ${{ secrets.KINSTA_API_KEY }}
-          KINSTA_STAGING_ENV_ID: ${{ secrets.KINSTA_STAGING_ENV_ID }}
 
       - name: Verify staging is accessible
         run: |

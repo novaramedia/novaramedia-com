@@ -93,33 +93,6 @@ jobs:
           KINSTA_SSH_USER: ${{ secrets.KINSTA_SSH_USER }}
           KINSTA_SSH_HOST: ${{ secrets.KINSTA_SFTP_HOST }}
 
-      - name: Clear Kinsta cache
-        continue-on-error: true
-        run: |
-          if [ -z "$KINSTA_API_KEY" ] || [ -z "$KINSTA_SITE_ID" ] || [ -z "$KINSTA_STAGING_ENV_ID" ]; then
-            echo "Skipping cache clear - Kinsta API secrets not configured"
-            exit 0
-          fi
-
-          echo "Clearing Kinsta cache..."
-          response=$(curl -s -w "\n%{http_code}" -X POST \
-            "https://api.kinsta.com/v2/sites/${KINSTA_SITE_ID}/environments/${KINSTA_STAGING_ENV_ID}/clear-cache" \
-            -H "Authorization: Bearer ${KINSTA_API_KEY}" \
-            -H "Content-Type: application/json")
-
-          http_code=$(echo "$response" | tail -n1)
-          body=$(echo "$response" | sed '$d')
-
-          echo "Cache clear HTTP status: $http_code"
-          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
-            echo "Cache clear response body:"
-            echo "$body"
-          fi
-        env:
-          KINSTA_API_KEY: ${{ secrets.KINSTA_API_KEY }}
-          KINSTA_SITE_ID: ${{ secrets.KINSTA_SITE_ID }}
-          KINSTA_STAGING_ENV_ID: ${{ secrets.KINSTA_STAGING_ENV_ID }}
-
       - name: Verify staging is accessible
         run: |
           echo "Checking staging site..."
