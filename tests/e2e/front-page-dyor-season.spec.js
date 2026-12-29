@@ -60,7 +60,19 @@ test.describe('Do Your Own Research front-page block', () => {
       await expect(featured).not.toHaveAttribute('href', ARCHIVE_URL_PATTERN);
     });
 
-    await test.step('links to the archive outside the episodes', async () => {
+    await test.step('links to the archive outside the episodes', async (step) => {
+      // Both archive links are optional: the map button needs a Figma map and
+      // the "More from" row needs five episodes. With neither, there is none.
+      const mapButton = block.getByRole('link', {
+        name: /^Explore the Season \d+ map$/,
+      });
+      const moreHeading = block.getByRole('heading', {
+        level: 4,
+        name: /^More from /,
+      });
+      const expectsArchiveLink =
+        (await mapButton.count()) > 0 || (await moreHeading.count()) > 0;
+
       const hrefs = await block.locator('a[href]').evaluateAll((links) =>
         links
           .filter(
@@ -73,10 +85,16 @@ test.describe('Do Your Own Research front-page block', () => {
           .map((link) => link.getAttribute('href'))
       );
 
-      expect(hrefs.length).toBeGreaterThan(0);
       for (const href of hrefs) {
         expect(href).toMatch(ARCHIVE_URL_PATTERN);
       }
+
+      step.skip(
+        !expectsArchiveLink,
+        'season has no map and under five episodes'
+      );
+
+      expect(hrefs.length).toBeGreaterThan(0);
     });
 
     await test.step('points the map button at its own season', async (step) => {

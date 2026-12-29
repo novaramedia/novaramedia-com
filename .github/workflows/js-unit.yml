@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - 'src/**/*.js'
+      - 'src/**/package.json'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/js-unit.yml'
@@ -19,6 +20,7 @@ on:
       - development
     paths:
       - 'src/**/*.js'
+      - 'src/**/package.json'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/js-unit.yml'
