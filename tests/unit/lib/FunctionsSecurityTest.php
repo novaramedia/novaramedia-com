@@ -72,6 +72,14 @@ final class FunctionsSecurityTest extends TestCase {
     $this->assertSame( $empty, nm_uniform_login_error( $empty ) );
   }
 
+  public function test_successful_and_unrelated_rest_login_results_are_untouched(): void {
+    $other = $this->error( 'rest_cookie_invalid_nonce' );
+
+    $this->assertNull( nm_uniform_rest_login_error( null ) );
+    $this->assertTrue( nm_uniform_rest_login_error( true ) );
+    $this->assertSame( $other, nm_uniform_rest_login_error( $other ) );
+  }
+
   public function test_only_unknown_account_errors_are_hidden(): void {
     $this->assertTrue( nm_is_unknown_account_error( $this->error( 'invalidcombo' ) ) );
     $this->assertTrue( nm_is_unknown_account_error( $this->error( 'invalid_email' ) ) );
