@@ -15,6 +15,7 @@ module.exports = {
   entry: {
     'meta-validation-classic': path.resolve(__dirname, 'src/admin/meta-validation/classic.js'),
     'meta-validation-block-editor': path.resolve(__dirname, 'src/admin/meta-validation/block-editor.js'),
+    'title-style-classic': path.resolve(__dirname, 'src/admin/title-style/classic.js'),
   },
   output: {
     ...defaultConfig.output,
