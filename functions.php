@@ -209,6 +209,7 @@ get_template_part( 'lib/functions-menu-fallbacks' );
 get_template_part( 'lib/functions-filters' );
 get_template_part( 'lib/functions-hooks' );
 get_template_part( 'lib/functions-security' );
+get_template_part( 'lib/functions-two-factor' );
 get_template_part( 'lib/functions-cache-purge' );
 get_template_part( 'lib/functions-utility' );
 get_template_part( 'lib/functions-seo' );

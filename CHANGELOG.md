@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Two-factor login is compulsory once the Two-Factor plugin is active: anyone without an authenticator app is emailed a code when they log in
 - Usernames are no longer visible to logged-out visitors: the REST users endpoint needs a login, the users sitemap is gone, and `?author=1` goes to the homepage without passing through the username
 - Login and lost password forms, and REST logins with an application password, give the same answer whether or not an account exists. Someone who mistypes their username when resetting a password now sees "If that account exists, we have emailed it a link" instead of an error
 
