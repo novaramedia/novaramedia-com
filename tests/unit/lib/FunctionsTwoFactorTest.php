@@ -49,6 +49,11 @@ final class FunctionsTwoFactorTest extends TestCase {
     $this->assertSame( $expected, nm_require_two_factor( $enabled, 7 ) );
   }
 
+  public function test_does_nothing_without_the_plugin(): void {
+    $this->assertFalse( class_exists( 'Two_Factor_Core' ) );
+    $this->assertSame( array(), nm_require_two_factor( array(), 7 ) );
+  }
+
   public function test_email_cannot_be_switched_off_for_the_site(): void {
     $this->assertSame( array( 'Two_Factor_Totp', 'Two_Factor_Email' ), nm_keep_two_factor_email( array( 'Two_Factor_Totp' ) ) );
     $this->assertSame( array( 'Two_Factor_Email' ), nm_keep_two_factor_email( array() ) );

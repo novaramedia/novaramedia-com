@@ -16,6 +16,10 @@
  * @return string[]
  */
 function nm_require_two_factor( $enabled, $user_id ) {
+  if ( ! class_exists( 'Two_Factor_Core' ) ) {
+    return $enabled;
+  }
+
   $user      = get_userdata( $user_id );
   $providers = Two_Factor_Core::get_supported_providers_for_user( $user );
 
