@@ -51,8 +51,7 @@ Inner white cards inside the box:
 - **Media that must meet a box edge** (a hero graphic sitting on the bottom of the box)
   keeps `ui-backgrounded-box-padding` and adds `ui-backgrounded-box-padding--flush-bottom`.
   Do not use `pb-0` — spacing utilities compile before the UI module, so the component's
-  `padding` shorthand overrides them. The modifier is staged in
-  `src/styl/upstream-to-library.styl` pending promotion to nm-stylus-library.
+  `padding` shorthand overrides them.
 - **Indentation:** two spaces; a blank line after the opening box `div` and before its
   close; `<?php // ── Section: … ── ?>` markers between sections.
 
